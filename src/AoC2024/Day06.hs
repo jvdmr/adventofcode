@@ -35,14 +35,14 @@ parseInput s = (lab, (gd, gc))
 moveWhile :: (Lab -> Guard -> Bool) -> Lab -> Guard -> (Lab, Guard)
 moveWhile check lab guard@(gd, gl) | check lab guard = moveWhile check lab' guard'
                                    | otherwise = (lab, guard)
-                                   where guard' = (clockwise gd, end $ last path)
-                                         -- lab' = idtrace $ insertAt lab (Visited gd) $ init' path
-                                         lab' = insertAt lab (Visited gd) $ init' path
-                                         path = takeWhile (flip andF [inGrid lab, (/= Obstacle) . (!) lab]) $ iterate (go gd) gl
-                                         init' p | inGrid lab $ go gd $ last p = init p
-                                                 | otherwise = p
-                                         end c | inGrid lab $ go gd c = c
-                                               | otherwise = go gd c
+  where guard' = (clockwise gd, end $ last path)
+        -- lab' = idtrace $ insertAt lab (Visited gd) $ init' path
+        lab' = insertAt lab (Visited gd) $ init' path
+        path = takeWhile (flip andF [inGrid lab, (/= Obstacle) . (!) lab]) $ iterate (go gd) gl
+        init' p | inGrid lab $ go gd $ last p = init p
+                | otherwise = p
+        end c | inGrid lab $ go gd c = c
+              | otherwise = go gd c
 
 inLab :: Lab -> Guard -> Bool
 inLab lab (_, gl) = inGrid lab gl

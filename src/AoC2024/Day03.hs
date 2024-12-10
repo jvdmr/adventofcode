@@ -12,7 +12,7 @@ data Instruction = Mul Int Int
                  | Do
                  | Dont
                  | Ignored
-                 deriving (Eq)
+  deriving (Eq)
 
 instance Show Instruction where
   show (Mul x y) = "mul(" ++ show x ++ "," ++ show y ++ ")"
