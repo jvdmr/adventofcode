@@ -4,7 +4,9 @@ module AoC.Trace
   , idtrace
   , ftrace
   , rtrace
+  , rtrace2
   , rftrace
+  , rftrace2
   , showCGrid
   , showCGrids
   , showGrid
@@ -33,8 +35,14 @@ ftrace :: (a -> String) -> a -> a
 ftrace f x = trace (f x) x
 
 rftrace :: (a -> String) -> (b -> String) -> (a -> b) -> a -> b
-rftrace showa showb f n = ftrace (\r -> showa n ++ " => " ++ showb r) $ f n
+rftrace showa showb f n = ftrace (\r -> showa n ++ " -> " ++ showb r) $ f n
+
+rftrace2 :: (a -> String) -> (b -> String) -> (c -> String) -> (a -> b -> c) -> a -> b -> c
+rftrace2 showa showb showc f m n = ftrace (\r -> showa m ++ " -> " ++ showb n ++ " -> " ++ showc r) $ f m n
 
 rtrace :: (Show a, Show b) => (a -> b) -> a -> b
-rtrace f n = rftrace show show f n
+rtrace = rftrace show show
+
+rtrace2 :: (Show a, Show b, Show c) => (a -> b -> c) -> a -> b -> c
+rtrace2 = rftrace2 show show show
 

@@ -42,7 +42,7 @@ check checkf (s@('.':_), p) = skip checkf (s, p)
 -- memoization
 checkm :: String -> [Int] -> Int
 checkm springs pattern = checkm' $ index ! lpair (springs, pattern)
-  where checkm' = memoize check'
+  where checkm' = fixMemo check'
         springsTails = reverse $ tails springs
         patternTails = reverse $ tails pattern
         combinedTails = cartesian springsTails patternTails
