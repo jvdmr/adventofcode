@@ -53,8 +53,8 @@ library
 --     base ^>=4.17.0.0
     base
     , containers
-    , parsec
     , matrix
+    , parsec
   default-language: Haskell2010
 
 executable aoc
@@ -116,6 +116,7 @@ executable aoc
     , adventOfCode
     , cmdargs
     , containers
-    , split
     , matrix
+    , parsec
+    , split
   default-language: Haskell2010
