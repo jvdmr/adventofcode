@@ -127,16 +127,22 @@ tests =
   , map (head . show) . head . btns 0 . head . lines
   , map (head . show) . head . btns 1 . head . lines
   , map (head . show) . head . btns 2 . head . lines
+  , map (head . show) . head . btns 3 . head . lines
   , show . map (rtrace (head . btns 0)) . lines
   , show . map (rtrace (head . btns 1)) . lines
   , show . map (rtrace (head . btns 2)) . lines
+  , show . map (rtrace (head . btns 3)) . lines
   , show . complexity 2 . head . lines
+  , show . complexity 3 . head . lines
   , show . sum . map (complexity 2) . lines
+  , show . sum . map (complexity 3) . lines
+  , show . sum . map (complexity 4) . lines
+  , show . sum . map (complexity 5) . lines
   ]
 
 part1 :: Solver
 part1 = show . sum . map (complexity 2) . lines
 
 part2 :: Solver
-part2 = ("Not yet solved! " ++) . show . length . lines
+part2 = show . sum . map (complexity 25) . lines
 
