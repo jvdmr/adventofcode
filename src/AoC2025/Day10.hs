@@ -6,10 +6,13 @@ module AoC2025.Day10
   ) where
 
 import Prelude hiding (foldl) -- use foldl' instead of foldl
+import Data.List (transpose, sortOn)
 
 import AoC (Solver, Tests)
-import AoC.Bfs (bfs, bfsAdvanced, NeighborFunction, UnseenFilter)
+import AoC.Bfs (bfs, NeighborFunction)
 import AoC.Text (csl)
+
+import AoC.Trace (sidtrace, ftrace, showGrid)
 
 type BlinkenLights = [Bool]
 type Button = [Int]
@@ -21,7 +24,6 @@ data Machine = Machine
   , state::BlinkenLights
   , buttons::Buttons
   , expectedJoltages::Joltages
-  , joltages::Joltages
   }
   deriving (Show, Eq)
 
@@ -47,7 +49,6 @@ machine machineDesc = Machine
   , state = take (length es) $ repeat False
   , buttons = parseButtons $ init $ tail machineDesc
   , expectedJoltages = js
-  , joltages = take (length js) $ repeat 0
   }
   where es = parseBlinkenLights $ head machineDesc  -- expected state
         js = parseJoltages $ last machineDesc
@@ -65,7 +66,7 @@ started :: Machine -> Bool
 started m = state m == expectedState m
 
 nextLightStates :: NextStatesFunction
-nextLightStates machine = map (pressLightsButton machine) $ buttons machine
+nextLightStates m = map (pressLightsButton m) $ buttons m
 
 startMachine :: Machine -> Int
 startMachine = snd . head . dropWhile (not . started . fst) . bfs nextLightStates
@@ -74,30 +75,66 @@ part1 :: Solver
 part1 = show . sum . map (startMachine . machine . words) . lines
 
 -- Part 2
+-- vector/matrix solving using Gauss elimination
 
-type GoodJoltageFilter = UnseenFilter Machine
+type ButtonVector = Joltages
 
-joltageOK :: Machine -> Bool
-joltageOK m = all (uncurry (>=)) $ zip (expectedJoltages m) (joltages m)
+buttonVector :: Joltages -> Button -> ButtonVector
+buttonVector js b = map raisesJoltage $ take (length js) [0..]
+  where raisesJoltage i | elem i b = 1
+                        | otherwise = 0
 
-goodJoltage :: GoodJoltageFilter
-goodJoltage ms m = joltageOK m && notElem (joltages m) (map joltages ms)
+type GaussMatrix a = [a]
 
-upJoltage :: Joltages -> Int -> Joltages
-upJoltage (j:js) 0 = (j + 1):js
-upJoltage (j:js) n = j:upJoltage js (n - 1)
+sortEchelon :: (Num a, Eq a) => GaussMatrix [a] -> GaussMatrix [a]
+sortEchelon gm = sortOn (length . takeWhile (== 0) . tail) gm
 
-pressJoltagesButton :: Machine -> Button -> Machine
-pressJoltagesButton m b = m { joltages = (foldl' upJoltage (joltages m) b) }
+gaussSolved :: (Num a, Eq a) => GaussMatrix [a] -> Bool
+gaussSolved = all ((== 1) . length . filter (/= 0)) . tail . transpose
 
-configured :: Machine -> Bool
-configured m = joltages m == expectedJoltages m
+modify :: (Num a, Eq a, Ord a, Integral a) => [a] -> [a] -> [a]
+modify d v = fixSign $ zipWith subtract d v
+  where subtract dt vt = vt - (factor * dt)
+        fixSign v | 0 < (head $ dropWhile (== 0) $ tail v) = v
+                  | otherwise = map (* (-1)) v
+        factor = div (firstTerm v) (firstTerm d)
+        firstTerm = head . dropWhile (== 0) . tail
 
-nextJoltageStates :: NextStatesFunction
-nextJoltageStates machine = map (pressJoltagesButton machine) $ buttons machine
+-- [.##.] (3) (1,3) (2) (2,3) (0,2) (0,1) {3,5,4,7}
+--
+-- [[3,0,0,0,0,1,1]
+-- ,[5,0,1,0,0,0,1]
+-- ,[4,0,0,1,1,1,0]
+-- ,[7,1,1,0,1,0,0]
+-- ]
+--
+-- [[7,1,1,0,1,0,0]
+-- ,[5,0,1,0,0,0,1]
+-- ,[4,0,0,1,1,1,0]
+-- ,[3,0,0,0,0,1,1]
+-- ]
+
+gaussTransform :: (Num a, Eq a, Ord a, Integral a, Show a) => GaussMatrix [a] -> GaussMatrix [a]
+gaussTransform gm = detractor:map detract rest
+  where i = length $ takeWhile ((<= 1) . length . filter (/= 0)) $ tail $ transpose gm
+        detractor = sidtrace "detractor :: " $ head $ filter ((/= 0) . head . drop i . tail) $ reverse $ sortOn (length . takeWhile (== 0) . tail) gm
+        rest = filter (/= detractor) gm
+        detract row | row !! (i + 1) == 0 = row
+                    | otherwise = modify detractor row
+
+-- This Gauss elimination algorithm will only work as long as all vectors only contain 0 or 1 (apart from the result vector)
+gauss :: (Num a, Eq a, Ord a, Integral a, Show a) => GaussMatrix [a] -> GaussMatrix [a]
+gauss gm | gaussSolved gm = gm
+         | otherwise = gauss $ ftrace (showGrid " ") $ sortEchelon $ gaussTransform gm
+
+type JoltageMatrix = GaussMatrix Joltages
+
+joltageMatrix :: Machine -> JoltageMatrix
+joltageMatrix m = sortEchelon $ transpose $ [ej] ++ map (buttonVector ej) (buttons m)
+  where ej = expectedJoltages m
 
 configureMachine :: Machine -> Int
-configureMachine = snd . head . dropWhile (not . configured . fst) . bfsAdvanced goodJoltage nextJoltageStates
+configureMachine = sum . map head . ftrace (showGrid " ") . gauss . joltageMatrix
 
 part2 :: Solver
 part2 = show . sum . map (configureMachine . machine . words) . lines
