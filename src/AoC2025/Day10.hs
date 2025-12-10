@@ -73,8 +73,34 @@ startMachine = snd . head . dropWhile (not . started . fst) . bfs nextLightState
 part1 :: Solver
 part1 = show . sum . map (startMachine . machine . words) . lines
 
+-- Part 2
+
+type GoodJoltageFilter = UnseenFilter Machine
+
+joltageOK :: Machine -> Bool
+joltageOK m = all (uncurry (>=)) $ zip (expectedJoltages m) (joltages m)
+
+goodJoltage :: GoodJoltageFilter
+goodJoltage ms m = joltageOK m && notElem (joltages m) (map joltages ms)
+
+upJoltage :: Joltages -> Int -> Joltages
+upJoltage (j:js) 0 = (j + 1):js
+upJoltage (j:js) n = j:upJoltage js (n - 1)
+
+pressJoltagesButton :: Machine -> Button -> Machine
+pressJoltagesButton m b = m { joltages = (foldl' upJoltage (joltages m) b) }
+
+configured :: Machine -> Bool
+configured m = joltages m == expectedJoltages m
+
+nextJoltageStates :: NextStatesFunction
+nextJoltageStates machine = map (pressJoltagesButton machine) $ buttons machine
+
+configureMachine :: Machine -> Int
+configureMachine = snd . head . dropWhile (not . configured . fst) . bfsAdvanced goodJoltage nextJoltageStates
+
 part2 :: Solver
-part2 = ("Not yet solved! " ++) . show . length . lines
+part2 = show . sum . map (configureMachine . machine . words) . lines
 
 tests :: Tests
 tests =
