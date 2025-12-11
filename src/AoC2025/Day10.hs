@@ -6,13 +6,19 @@ module AoC2025.Day10
   ) where
 
 import Prelude hiding (foldl) -- use foldl' instead of foldl
+import Data.List (sortOn)
 
 import AoC (Solver, Tests)
-import AoC.Bfs (bfs, bfsAdvanced, NeighborFunction, UnseenFilter)
+import AoC.Bfs (bfs, NeighborFunction)
 import AoC.Text (csl)
+import AoC.Util (sublists, andF, groupOn, ignoreComments, ignoreInput)
+
+import AoC.Util (tuple2F, tupleF)
+import AoC.Trace (ftrace, tuple2ftrace, rftrace)
 
 type BlinkenLights = [Bool]
 type Button = [Int]
+type EButton = ([Int], Int)
 type Buttons = [Button]
 type Joltages = [Int]
 
@@ -20,8 +26,10 @@ data Machine = Machine
   { expectedState::BlinkenLights
   , state::BlinkenLights
   , buttons::Buttons
+  , buttonCombinations::[EButton]
+  , buttonsPressed::Int
+  , buttonAmplifier::Int
   , expectedJoltages::Joltages
-  , joltages::Joltages
   }
   deriving (Show, Eq)
 
@@ -41,16 +49,30 @@ parseButtons = map parseButton
 parseJoltages :: String -> Joltages
 parseJoltages = map read . csl . unwrap
 
+expandButton :: Int -> Button -> EButton
+expandButton n b = (map affected $ take n [0..], 1)
+  where affected i | elem i b = 1
+                   | otherwise = 0
+
+mergeExpandedButtons :: Int -> [EButton] -> EButton
+mergeExpandedButtons n bs = (foldl' (zipWith (+)) (take n $ repeat 0) $ map fst bs, sum $ map snd bs)
+
+keepBestButtons :: [EButton] -> [EButton]
+keepBestButtons = map (head . sortOn snd) . groupOn fst . sortOn fst
+
 machine :: [String] -> Machine
 machine machineDesc = Machine
   { expectedState = es
   , state = take (length es) $ repeat False
-  , buttons = parseButtons $ init $ tail machineDesc
+  , buttons = bs
+  , buttonCombinations = keepBestButtons $ map (mergeExpandedButtons (length js)) $ sublists $ map (expandButton $ length js) bs
+  , buttonsPressed = 0
+  , buttonAmplifier = 1
   , expectedJoltages = js
-  , joltages = take (length js) $ repeat 0
   }
   where es = parseBlinkenLights $ head machineDesc  -- expected state
         js = parseJoltages $ last machineDesc
+        bs = parseButtons $ init $ tail machineDesc
 
 type NextStatesFunction = NeighborFunction Machine
 
@@ -71,39 +93,41 @@ startMachine :: Machine -> Int
 startMachine = snd . head . dropWhile (not . started . fst) . bfs nextLightStates
 
 part1 :: Solver
-part1 = show . sum . map (startMachine . machine . words) . lines
+part1 = show . sum . map (startMachine . machine . words) . ignoreComments . lines
 
 -- Part 2
 
-type GoodJoltageFilter = UnseenFilter Machine
+pressJoltagesButtons :: Machine -> EButton -> Machine
+pressJoltagesButtons m (bs, bn) = m { expectedJoltages = zipWith (-) (expectedJoltages m) bs, buttonsPressed = buttonsPressed m + bn * buttonAmplifier m }
 
-joltageOK :: Machine -> Bool
-joltageOK m = all (uncurry (>=)) $ zip (expectedJoltages m) (joltages m)
-
-goodJoltage :: GoodJoltageFilter
-goodJoltage ms m = joltageOK m && notElem (joltages m) (map joltages ms)
-
-upJoltage :: Joltages -> Int -> Joltages
-upJoltage (j:js) 0 = (j + 1):js
-upJoltage (j:js) n = j:upJoltage js (n - 1)
-
-pressJoltagesButton :: Machine -> Button -> Machine
-pressJoltagesButton m b = m { joltages = (foldl' upJoltage (joltages m) b) }
+valid :: Machine -> Bool
+valid = all (>= 0) . expectedJoltages
 
 configured :: Machine -> Bool
-configured m = joltages m == expectedJoltages m
+configured = all even . expectedJoltages
 
-nextJoltageStates :: NextStatesFunction
-nextJoltageStates machine = map (pressJoltagesButton machine) $ buttons machine
+ready :: Machine -> Bool
+ready = all (== 0) . expectedJoltages
 
-configureMachine :: Machine -> Int
-configureMachine = snd . head . dropWhile (not . configured . fst) . bfsAdvanced goodJoltage nextJoltageStates
+configureMachine :: Machine -> [Int]
+configureMachine machine | ready machine = [buttonsPressed machine]
+                         | configured machine = nextConfig $ ftrace (show . expectedJoltages) machine
+                         | null newMachines = ftrace ((++) (show $ expectedJoltages machine) . (++) " -> " . show) []
+                         | otherwise = concat $ map nextConfig newMachines
+  where newMachines = map (tuple2ftrace (show . expectedJoltages) show (show . expectedJoltages)) $ filter (flip andF [valid, configured] . snd) $ map (tuple2F pressJoltagesButtons machine) $ buttonCombinations machine
+--   where newMachines = filter (flip andF [valid, configured]) $ map (tuple2ftrace (show . expectedJoltages) show (\m -> show (expectedJoltages m) ++ if (andF m [valid, configured]) then " <<< !!!" else "")) $ map (tuple2F pressJoltagesButtons machine) $ buttonCombinations machine
+--   where newMachines = filter (flip andF [configured, valid]) $ map (pressJoltagesButtons machine) $ buttonCombinations machine
+        nextConfig machine' = configureMachine $ machine' { expectedJoltages = map (flip div 2) $ expectedJoltages machine', buttonAmplifier = 2 * buttonAmplifier machine' }
 
 part2 :: Solver
-part2 = show . sum . map (configureMachine . machine . words) . lines
+part2 = show . sum . map (minimum . configureMachine . machine . words) . ignoreComments . lines
 
 tests :: Tests
 tests =
   [ show . length . lines
+  , show . length . ignoreComments . lines
+  , ignoreInput $ show $ length $ sublists [0, 1, 2, 3, 4, 5, 6, 7, 8]
+  , ignoreInput $ show $ length $ sublists [0, 1, 2]
+  , ignoreInput $ show $ sublists [0, 1, 2]
   ]
 
