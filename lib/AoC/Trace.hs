@@ -15,6 +15,8 @@ module AoC.Trace
   , showCGrids
   , showGrid
   , showGrids
+  , tupleftrace
+  , tuple2ftrace
   ) where
 
 import Data.List (intercalate, transpose)
@@ -61,4 +63,11 @@ rtrace = rftrace show show
 
 rtrace2 :: (Show a, Show b, Show c) => (a -> b -> c) -> a -> b -> c
 rtrace2 = rftrace2 show show show
+
+-- To be used with AoC.Util.tupleF
+tupleftrace :: (a -> String) -> (b -> String) -> (a, b) -> b
+tupleftrace fa fb (a, b) = trace (fa a ++ " -> " ++ fb b) b
+
+tuple2ftrace :: (a -> String) -> (b -> String) -> (c -> String) -> ((a, b), c) -> c
+tuple2ftrace fa fb fc ((a, b), c) = trace (fa a ++ " -> " ++ fb b ++ " -> " ++ fc c) c
 
