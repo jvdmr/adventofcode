@@ -47,6 +47,8 @@ module AoC.Util
   , takeUntil
   , toInt
   , trueOrFalse
+  , tupleF
+  , tuple2F
   , uncurryL
   , uniq
   , xor
@@ -326,4 +328,11 @@ sublists :: [a] -> [[a]]
 sublists [] = []
 sublists (l:ls) = [[l]] ++ sl ++ map (l:) sl
   where sl = sublists ls
+
+-- put input and output of a function in a tuple
+tupleF :: (a -> b) -> a -> (a, b)
+tupleF f a = (a, f a)
+
+tuple2F :: (a -> b -> c) -> a -> b -> ((a, b), c)
+tuple2F f a b = tupleF (uncurry f) (a, b)
 
