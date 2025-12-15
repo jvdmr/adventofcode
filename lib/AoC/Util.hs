@@ -43,6 +43,7 @@ module AoC.Util
   , skipOne
   , stopLoop
   , strings
+  , sublists
   , takeUntil
   , toInt
   , trueOrFalse
@@ -319,4 +320,10 @@ enumFromTo' :: Enum a => a -> a -> [a]
 enumFromTo' a b | null up = reverse $ enumFromTo b a
                 | otherwise = up
   where up = enumFromTo a b
+
+-- create all possible sublist combinations from a list
+sublists :: [a] -> [[a]]
+sublists [] = []
+sublists (l:ls) = [[l]] ++ sl ++ map (l:) sl
+  where sl = sublists ls
 
