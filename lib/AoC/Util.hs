@@ -27,6 +27,7 @@ module AoC.Util
   , groupOn
   , head'
   , hexToDec 
+  , ignoreComments
   , ignoreInput
   , intToBin
   , iterateUntilIdempotent 
@@ -290,6 +291,10 @@ shortestLists = head . groupBy (equating length) . sortBy (comparing length)
 -- Used for testing while ignoring the input
 ignoreInput :: String -> Solver
 ignoreInput s _ = s
+
+-- Used to filter out comments I added to input
+ignoreComments :: [String] -> [String]
+ignoreComments = filter (flip orF [(< 2) . length, (/= "--") . take 2])
 
 -- like sum, calculate the product of a list of factors
 multiply :: Num a => [a] -> a
