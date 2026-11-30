@@ -129,5 +129,6 @@ tests =
   , ignoreInput $ show $ length $ sublists [0, 1, 2, 3, 4, 5, 6, 7, 8]
   , ignoreInput $ show $ length $ sublists [0, 1, 2]
   , ignoreInput $ show $ sublists [0, 1, 2]
+  , show . map (configureMachine . machine . words) . ignoreComments . lines
   ]
 
