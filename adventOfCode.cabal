@@ -7,7 +7,7 @@ cabal-version:      3.4
 -- the first thing in the cabal file.
 
 name:               adventOfCode
-version:            2025
+version:            2026
 
 author:             jvdmr
 maintainer:         joris@vdmr.be
@@ -117,6 +117,10 @@ executable aoc
     , AoC2025.Day01, AoC2025.Day02, AoC2025.Day03, AoC2025.Day04, AoC2025.Day05
     , AoC2025.Day06, AoC2025.Day07, AoC2025.Day08, AoC2025.Day09, AoC2025.Day10
     , AoC2025.Day11, AoC2025.Day12
+    , AoC2026
+    , AoC2026.Day01, AoC2026.Day02, AoC2026.Day03, AoC2026.Day04, AoC2026.Day05
+    , AoC2026.Day06, AoC2026.Day07, AoC2026.Day08, AoC2026.Day09, AoC2026.Day10
+    , AoC2026.Day11, AoC2026.Day12
     -- TEMPLATE START
     -- , AoCxxxx
     -- , AoCxxxx.Day01, AoCxxxx.Day02, AoCxxxx.Day03, AoCxxxx.Day04, AoCxxxx.Day05
