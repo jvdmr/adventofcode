@@ -13,7 +13,7 @@ cp -r template ${year}
 	(
 		cd AoC${year}
 
-		for day in $(seq 1 25)
+		for day in $(seq 1 12)
 		do
 			daystr=Day$(printf "%02d" ${day})
 			cp -r Dayxx ${daystr}
