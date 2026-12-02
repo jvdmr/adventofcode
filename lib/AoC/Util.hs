@@ -181,9 +181,9 @@ cartesianInf = cartesianInfWith (,)
 uncurryL :: (a -> a -> b) -> [a] -> b
 uncurryL f (a:b:_) = f a b
 
--- takeUntil is takeWhile plus one extra element
+-- takeUntil f is (takeWhile (not f)) plus one extra element
 takeUntil :: (a -> Bool) -> [a] -> [a]
-takeUntil f (a:as) | f a = a:takeUntil f as
+takeUntil f (a:as) | not $ f a = a:takeUntil f as
                    | otherwise = [a]
 
 -- first part of a list until the first element is repeated
