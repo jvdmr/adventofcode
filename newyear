@@ -13,7 +13,7 @@ cp -r template ${year}
 	(
 		cd AoC${year}
 
-		for day in $(seq 1 25)
+		for day in $(seq 1 12)
 		do
 			daystr=Day$(printf "%02d" ${day})
 			cp -r Dayxx ${daystr}
@@ -40,5 +40,43 @@ rmdir ${year}
 		mv Main${year}.hs.sed Main${year}.hs
 	done
 	mv Main${year}.hs Main.hs
+)
+
+(
+	# To have `read` not ignore leading/trailing whitespace, IFS variable must be cleared.
+	# -r: Do not treat a Backslash as an escape character. (== raw input)
+	rendering=false
+	template=/dev/null
+	cat adventOfCode.cabal | while IFS= read -r line
+	do
+		case "${line}" in
+			*"-- TEMPLATE START")
+				template=$(mktemp adventOfCode${year}.cabal.XXXX.tmpl)
+			 	rendering=true
+				echo "${line}" >> ${template}
+				continue
+				;;
+			*"-- TEMPLATE END")
+				echo "${line}" >> ${template}
+				cat ${template} >> adventOfCode${year}.cabal
+				rm ${template}
+				template=/dev/null
+			 	rendering=false
+				continue
+				;;
+			"version:            "*)
+				line="version:            ${year}"
+				;;
+			*)
+				if $rendering
+				then
+					echo "${line}" >> ${template}
+					line="${line//xxxx/${year}}"
+					line="${line//-- /}"
+				fi
+		esac
+		echo "${line}" >> adventOfCode${year}.cabal
+	done
+	mv adventOfCode${year}.cabal adventOfCode.cabal
 )
 

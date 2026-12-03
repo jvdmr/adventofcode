@@ -7,7 +7,8 @@ module AoC2025.Day09
 
 import Prelude hiding (foldl) -- use foldl' instead of foldl
 import Data.List (sort)
-import Data.Range (Range, (*=*), inRange, rangesOverlap)
+import Data.Ranges (Range, inRange, rangesOverlap, unRanges)
+import qualified Data.Ranges as R ((*=*))
 
 import AoC (Solver, Tests)
 import AoC.Grid (Coord)
@@ -32,6 +33,9 @@ part1 = show . last . sort . areas . map tile . lines
 data TileRange = Horizontal (Range Int, Int)
                | Vertical (Int, Range Int)
   deriving (Show, Eq)
+
+(*=*) :: Int -> Int -> Range Int
+(*=*) a b = head $ unRanges $ (R.*=*) a b
 
 crosses :: TileRange -> TileRange -> Bool
 crosses (Horizontal (xra, _)) (Horizontal (xrb, _)) = rangesOverlap xra xrb

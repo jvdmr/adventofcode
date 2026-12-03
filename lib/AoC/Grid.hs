@@ -19,10 +19,13 @@ module AoC.Grid
   , coordsWhere'
   , countIOO
   , counterclockwise
+  , diagonal
   , distance
   , drawCoords
   , drawGrid
   , drawSGrid
+  , dropCol
+  , dropRow
   , fromCoords
   , go
   , inGrid
@@ -43,6 +46,8 @@ module AoC.Grid
   , setData
   , size
   , surround
+  , takeCol
+  , takeRow
   , toGrid
   , toSGrid
   , ungrid
@@ -54,15 +59,17 @@ import AoC.Pair (combine, combine3, add, neg, multiply, Pair (..))
 import AoC.Util (between)
 import qualified AoC.Trace as T (showGrid, showCGrid, showSGrid)
 
-data Axis = X | Y | Z
+data Axis = X | Y
   deriving (Show, Eq)
 
 type Coord a = Pair a
 
+-- Get part of a coordinate by specified axis
 cget :: Axis -> Coord a -> a
 cget X (x, _) = x
 cget Y (_, y) = y
 
+-- calculate distance between two coordinates
 distance :: Floating a => Coord a -> Coord a -> a
 distance (a, b) (c, d) = sqrt $ x^2 + y^2
   where x = abs (a - c)
@@ -93,8 +100,10 @@ drawSGrid :: String -> Grid String -> String
 drawSGrid s = T.showSGrid s . ungrid
 
 instance (Show a, Eq a) => Show (Grid a) where
-  show (Grid a) = T.showGrid "" a
-  show (SGrid s a) = T.showGrid s a
+  show (Grid a) | (head $ show $ head $ head a) == '\'' = T.showGrid "" $ map (:[]) a
+                | otherwise = T.showGrid "" a
+  show (SGrid s a) | (head $ show $ head $ head a) == '\'' = T.showGrid s $ map (:[]) a
+                   | otherwise = T.showGrid s a
 
 (!) :: Integral b => Grid a -> Coord b -> a
 (!) (Grid a) (x, y) = (a !! fromIntegral y) !! fromIntegral x
@@ -242,4 +251,21 @@ insertAtRange (Grid d) v (xa, ya) (xb, yb) = Grid $ heady ++ [headx xs ++ middle
         middlex = drop xa $ take (xb + 1) $ repeat v
         lastx xs = drop (xb + 1) xs
 insertAtRange (SGrid s d) v a b = SGrid s $ ungrid $ insertAtRange (Grid d) v a b
+
+dropCol :: Int -> Grid a -> Grid a
+dropCol n g = setData g $ map (drop n) $ ungrid g
+
+takeCol :: Int -> Grid a -> Grid a
+takeCol n g = setData g $ map (take n) $ ungrid g
+
+dropRow :: Int -> Grid a -> Grid a
+dropRow n g = setData g $ drop n $ ungrid g
+
+takeRow :: Int -> Grid a -> Grid a
+takeRow n g = setData g $ take n $ ungrid g
+
+diagonal :: Grid a -> [a]
+diagonal g = diagonal' $ ungrid g
+  where diagonal' [] = []
+        diagonal' gc = (head $ head gc):(diagonal' $ map tail $ tail gc)
 
