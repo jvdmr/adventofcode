@@ -19,10 +19,13 @@ module AoC.Grid
   , coordsWhere'
   , countIOO
   , counterclockwise
+  , diagonal
   , distance
   , drawCoords
   , drawGrid
   , drawSGrid
+  , dropCol
+  , dropRow
   , fromCoords
   , go
   , inGrid
@@ -43,6 +46,8 @@ module AoC.Grid
   , setData
   , size
   , surround
+  , takeCol
+  , takeRow
   , toGrid
   , toSGrid
   , ungrid
@@ -246,4 +251,21 @@ insertAtRange (Grid d) v (xa, ya) (xb, yb) = Grid $ heady ++ [headx xs ++ middle
         middlex = drop xa $ take (xb + 1) $ repeat v
         lastx xs = drop (xb + 1) xs
 insertAtRange (SGrid s d) v a b = SGrid s $ ungrid $ insertAtRange (Grid d) v a b
+
+dropCol :: Int -> Grid a -> Grid a
+dropCol n g = setData g $ map (drop n) $ ungrid g
+
+takeCol :: Int -> Grid a -> Grid a
+takeCol n g = setData g $ map (take n) $ ungrid g
+
+dropRow :: Int -> Grid a -> Grid a
+dropRow n g = setData g $ drop n $ ungrid g
+
+takeRow :: Int -> Grid a -> Grid a
+takeRow n g = setData g $ take n $ ungrid g
+
+diagonal :: Grid a -> [a]
+diagonal g = diagonal' $ ungrid g
+  where diagonal' [] = []
+        diagonal' gc = (head $ head gc):(diagonal' $ map tail $ tail gc)
 
