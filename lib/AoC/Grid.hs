@@ -95,8 +95,10 @@ drawSGrid :: String -> Grid String -> String
 drawSGrid s = T.showSGrid s . ungrid
 
 instance (Show a, Eq a) => Show (Grid a) where
-  show (Grid a) = T.showGrid "" a
-  show (SGrid s a) = T.showGrid s a
+  show (Grid a) | (head $ show $ head $ head a) == '\'' = T.showGrid "" $ map (:[]) a
+                | otherwise = T.showGrid "" a
+  show (SGrid s a) | (head $ show $ head $ head a) == '\'' = T.showGrid s $ map (:[]) a
+                   | otherwise = T.showGrid s a
 
 (!) :: Integral b => Grid a -> Coord b -> a
 (!) (Grid a) (x, y) = (a !! fromIntegral y) !! fromIntegral x
