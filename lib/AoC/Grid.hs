@@ -54,15 +54,17 @@ import AoC.Pair (combine, combine3, add, neg, multiply, Pair (..))
 import AoC.Util (between)
 import qualified AoC.Trace as T (showGrid, showCGrid, showSGrid)
 
-data Axis = X | Y | Z
+data Axis = X | Y
   deriving (Show, Eq)
 
 type Coord a = Pair a
 
+-- Get part of a coordinate by specified axis
 cget :: Axis -> Coord a -> a
 cget X (x, _) = x
 cget Y (_, y) = y
 
+-- calculate distance between two coordinates
 distance :: Floating a => Coord a -> Coord a -> a
 distance (a, b) (c, d) = sqrt $ x^2 + y^2
   where x = abs (a - c)
