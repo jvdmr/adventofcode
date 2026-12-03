@@ -20,14 +20,14 @@ module AoC.Trace
 import Data.List (intercalate, transpose)
 import Debug.Trace (trace)
 
-showGrid :: Show a => String -> [[a]] -> String
-showGrid s = (++) "\n" . flip (++) "\n" . intercalate "\n" . map (intercalate s . map show)
-
 showCGrid :: [[Char]] -> String
-showCGrid = (++) "\n" . flip (++) "\n" . intercalate "\n"
+showCGrid = flip (++) "\n" . intercalate "\n"
 
 showSGrid :: String -> [[String]] -> String
-showSGrid s = (++) "\n" . flip (++) "\n" . intercalate "\n" . map (intercalate s)
+showSGrid s = showCGrid . map (intercalate s)
+
+showGrid :: Show a => String -> [[a]] -> String
+showGrid s = showSGrid s . map (map show)
 
 showGrids :: Show a => [[[a]]] -> String
 showGrids gs = showCGrid [intercalate "    " $ map show z | z <- transpose gs]
