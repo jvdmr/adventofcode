@@ -34,6 +34,7 @@ module AoC.Util
   , longerThan
   , multiply
   , none
+  , nubOn
   , orF
   , pascal
   , primes
@@ -53,7 +54,7 @@ module AoC.Util
   , zipTailWith
   ) where
 
-import Data.List (sortBy, groupBy, inits)
+import Data.List (sortBy, groupBy, inits, nubBy)
 import Data.Ord (comparing)
 import Data.Char (digitToInt)
 import Data.Ratio (Ratio, numerator, denominator)
@@ -133,6 +134,10 @@ iterateUntilIdempotent f x = x:(map snd $ takeWhile (uncurry (/=)) $ zipTail $ i
 -- Group elements of a list based on predicate
 groupOn :: Eq a => (b -> a) -> [b] -> [[b]]
 groupOn f lst = map (map fst) $ groupBy (equating snd) $ zip lst $ map f lst
+
+-- Find distinct elements of a list based on predicate
+nubOn :: Eq a => (b -> a) -> [b] -> [b]
+nubOn f lst = map fst $ nubBy (equating snd) $ zip lst $ map f lst
 
 -- Pascal's triangle - line n, position m
 pascal :: Int -> Int -> Int
