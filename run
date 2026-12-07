@@ -74,7 +74,7 @@ RUNARGS=""
 if $DEBUG
 then
 	BUILDARGS="${BUILDARGS} --enable-library-profiling --enable-executable-profiling --enable-tests --enable-benchmarks"
-	RUNARGS="${RUNARGS} +RTS -p --RTS"
+	RUNARGS="${RUNARGS} +RTS -xc -p --RTS"
 fi
 
 dir="${POSITIONAL_ARGS[0]}"
