@@ -26,6 +26,8 @@ module AoC.Grid
   , drawSGrid
   , dropCol
   , dropRow
+  , flipX
+  , flipY
   , fromCoords
   , go
   , inGrid
@@ -43,6 +45,7 @@ module AoC.Grid
   , noborder
   , outside
   , parseDirection
+  , rotate
   , setData
   , size
   , surround
@@ -50,10 +53,12 @@ module AoC.Grid
   , takeRow
   , toGrid
   , toSGrid
+  , transpose
   , ungrid
   ) where
 
 import Data.List (sortOn, scanl')
+import qualified Data.List as L (transpose)
 
 import AoC.Pair (combine, combine3, add, neg, multiply, Pair (..))
 import AoC.Util (between)
@@ -93,9 +98,11 @@ ungrid :: Grid a -> [[a]]
 ungrid (Grid a) = a
 ungrid (SGrid _ a) = a
 
+-- TODO check if replacable by show
 drawGrid :: Grid Char -> String
 drawGrid = T.showCGrid . ungrid
 
+-- TODO check if replacable by show
 drawSGrid :: String -> Grid String -> String
 drawSGrid s = T.showSGrid s . ungrid
 
@@ -268,4 +275,20 @@ diagonal :: Grid a -> [a]
 diagonal g = diagonal' $ ungrid g
   where diagonal' [] = []
         diagonal' gc = (head $ head gc):(diagonal' $ map tail $ tail gc)
+
+-- flip the whole grid left-right
+flipX :: Grid a -> Grid a
+flipX g = setData g $ map reverse $ ungrid g
+
+-- flip the whole grid upside down
+flipY :: Grid a -> Grid a
+flipY g = setData g $ reverse $ ungrid g
+
+-- rotate the whole grid 90° clockwise
+rotate :: Grid a -> Grid a
+rotate g = setData g $ L.transpose $ reverse $ ungrid g
+
+-- transpose the whole grid
+transpose :: Grid a -> Grid a
+transpose g = setData g $ L.transpose $ ungrid g
 

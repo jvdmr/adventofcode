@@ -9,7 +9,7 @@ import qualified Data.Map as M
 
 import AoC (Solver)
 import AoC.Util (cartesianWith, count)
-import AoC.Grid
+import AoC.Grid (Coord (..), Grid (..), Direction (..), add, coords, coordsG, go, mapG, neg, size, ungrid, (!))
 import AoC.Dijkstra
 import AoC.Trace
 
