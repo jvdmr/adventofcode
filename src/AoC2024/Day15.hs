@@ -53,15 +53,15 @@ isFloor _ = False
 side :: Floor -> Direction
 side (BigBox d) = d
 
-type Robot = Coord Int
+type Robot = Coord
 
 data Warehouse = Warehouse { f :: Grid Floor, r :: Robot }
   deriving (Eq)
 
-insert :: Floor -> Coord Int -> Warehouse -> Warehouse
+insert :: Floor -> Coord -> Warehouse -> Warehouse
 insert x c (Warehouse f r) = Warehouse (G.insert f x c) r
 
-placeRobot :: Warehouse -> Coord Int -> Warehouse
+placeRobot :: Warehouse -> Coord -> Warehouse
 placeRobot (Warehouse f _) r = Warehouse f r
 
 instance Show Warehouse where
@@ -78,10 +78,10 @@ warehouse whf ws = Warehouse f (robot gc)
 parseInput1 :: [[String]] -> (Warehouse, [Direction])
 parseInput1 [ws, ds] = (warehouse whfloor ws, map parseDirection $ concat ds)
 
-(!) :: Warehouse -> Coord Int -> Floor
+(!) :: Warehouse -> Coord -> Floor
 (!) wh c = f wh G.! c
 
-push :: Warehouse -> [Coord Int] -> Direction -> Warehouse
+push :: Warehouse -> [Coord] -> Direction -> Warehouse
 push wh cs d | null boxes = wh
              | d `elem` [L, R] && all (isFloor . (!) wh') cs' = newWH
              | all (isFloor . (!) wh') cs' = newWH
@@ -103,7 +103,7 @@ move wh d | wh ! r' == Wall = wh
   where r' = go d $ r wh
         wh' = placeRobot (push wh [r'] d) r'
 
-boxGps :: Coord Int -> Int
+boxGps :: Coord -> Int
 boxGps (x, y) = x + 100 * y
 
 isGpsBox :: Floor -> Bool

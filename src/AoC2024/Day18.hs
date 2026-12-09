@@ -12,7 +12,7 @@ import AoC.Pair (pair)
 import AoC.Grid
 import AoC.Dijkstra
 
-type Location = Coord Int
+type Location = Coord
 type Byte = Location
 
 parseInput :: [String] -> (Int, [Byte])

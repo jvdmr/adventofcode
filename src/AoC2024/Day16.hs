@@ -12,7 +12,7 @@ import AoC (Solver, Tests)
 import AoC.Grid
 import AoC.Dijkstra
 
-type Location = Coord Int
+type Location = Coord
 
 isPath :: Grid Char -> Location -> Bool
 isPath g c = '#' /= g ! c

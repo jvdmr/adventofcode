@@ -9,11 +9,11 @@ import AoC (Solver, Tests)
 import AoC.Grid
 import AoC.Bfs (bfsDisconnected)
 
-regions :: Grid Char -> [[(Coord Int, Int)]]
+regions :: Grid Char -> [[(Coord, Int)]]
 regions g = bfsDisconnected neighbors $ coords g
   where neighbors c = let cv = g ! c in filter ((== cv) . (g !)) $ filter (inGrid g) $ map (flip go c) [U, R, D, L]
 
-fencePrice :: [(Coord Int, Int)] -> Int
+fencePrice :: [(Coord, Int)] -> Int
 fencePrice cs = length cs * length nns
   where nns = concat $ map nonneighbors cs'
         nonneighbors c = filter (flip notElem cs') $ map (flip go c) [U, R, D, L]
@@ -27,7 +27,7 @@ tests =
 part1 :: Solver
 part1 = show . sum . map fencePrice . regions . Grid . lines
 
-bulkFencePrice :: [(Coord Int, Int)] -> Int
+bulkFencePrice :: [(Coord, Int)] -> Int
 bulkFencePrice cs = length cs * length fence
   where cs' = map fst cs
         nns = concat $ map nonneighbors cs'

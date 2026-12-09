@@ -10,7 +10,7 @@ import AoC.Util (andF, count)
 import AoC.Grid
 -- import AoC.Trace
 
-type Guard = (Direction, Coord Int)
+type Guard = (Direction, Coord)
 data Floor = Empty | Obstacle | Visited Direction | NewObstacle
   deriving (Eq)
 type Lab = Grid Floor
@@ -66,7 +66,7 @@ part1 = show . visited . move . parseInput . lines
 notLooping :: Lab -> Guard -> Bool
 notLooping lab (gd, gl) = inGrid lab gl && Visited gd /= lab ! gl
 
-moveWhile' :: (Lab -> Guard -> Bool) -> Lab -> Guard -> [Coord Int] -> [Coord Int]
+moveWhile' :: (Lab -> Guard -> Bool) -> Lab -> Guard -> [Coord] -> [Coord]
 moveWhile' check lab guard@(gd, gl) newObstacles | check lab guard = moveWhile' check lab' guard' n'
                                                  | otherwise = newObstacles
   where guard' = (clockwise gd, end $ last path)

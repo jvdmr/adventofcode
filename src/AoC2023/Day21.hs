@@ -13,8 +13,8 @@ import AoC.Grid (Coord (..), Grid (..), Direction (..), add, coords, coordsG, go
 import AoC.Dijkstra
 import AoC.Trace
 
-type GCoord = Coord Int
-type ICoord = Coord Int
+type GCoord = Coord
+type ICoord = Coord
 type IGCoord = (ICoord, GCoord)
 
 data Tile = Plot
@@ -129,7 +129,7 @@ part1 input = show $ map solve [6, 64]
   where solve = rtrace $ reach Walled g'
         g' = garden $ Grid $ lines input
 
-type GridSize = Coord Int
+type GridSize = Coord
 
 part2 :: Solver
 part2 input = show $ map solve [6, 10, 50, 100, 500, 1000, 5000, 26501365]

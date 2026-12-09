@@ -10,11 +10,11 @@ import Data.List (sort, sortOn)
 import Data.List.Split (splitOn)
 
 import AoC (Solver, Tests)
-import AoC.Grid3D (Coord(..), distance)
+import AoC.Grid3D (ACoord(..), distance)
 import AoC.Pair (Pair(..))
 import AoC.Util (multiply, filterFirst, equating, combinationsWith)
 
-type JunctionBox f = Coord f
+type JunctionBox f = ACoord f
 
 junctionBox :: Read f => String -> JunctionBox f
 junctionBox s = (x, y, z)
