@@ -10,8 +10,6 @@ import AoC (Solver)
 import AoC.Util (hexToDec)
 import AoC.Grid
 
-type GCoord = Coord Int
-
 data Instruction = Dig Direction Int
   deriving (Show, Eq)
 
@@ -31,13 +29,13 @@ parseInstruction2 s = Dig (dir ds) (hexToDec ls)
 
 type Instructions = [Instruction]
 
-goFar :: Direction -> Int -> GCoord -> GCoord
+goFar :: Direction -> Int -> Coord -> Coord
 goFar D n = add (0, n)
 goFar R n = add (n, 0)
 goFar U n = add (0, -n)
 goFar L n = add (-n, 0)
 
-loopL :: GCoord -> Instruction -> Instructions -> [GCoord]
+loopL :: Coord -> Instruction -> Instructions -> [Coord]
 loopL c _ [_] = [c]
 loopL c (Dig pd _) (i@(Dig d l):rest@((Dig nd _):_)) = c:loopL c' i rest
   where c' = goFar d (l + doubleTurn pd d nd) c
@@ -51,7 +49,7 @@ loopL c (Dig pd _) (i@(Dig d l):rest@((Dig nd _):_)) = c:loopL c' i rest
         doubleTurn L D R = -1
         doubleTurn _ _ _ = 0
 
-loopR :: GCoord -> Instruction -> Instructions -> [GCoord]
+loopR :: Coord -> Instruction -> Instructions -> [Coord]
 loopR c _ [_] = [c]
 loopR c (Dig pd _) (i@(Dig d l):rest@((Dig nd _):_)) = c:loopR c' i rest
   where c' = goFar d (l + doubleTurn pd d nd) c
@@ -65,7 +63,7 @@ loopR c (Dig pd _) (i@(Dig d l):rest@((Dig nd _):_)) = c:loopR c' i rest
         doubleTurn L D R = 1
         doubleTurn _ _ _ = 0
 
-shoelace :: [GCoord] -> Int
+shoelace :: [Coord] -> Int
 shoelace cs = (a - b) `div` 2
   where a = sum $ zipWith (*) (map fst cs) (map snd cs')
         b = sum $ zipWith (*) (map fst cs') (map snd cs)

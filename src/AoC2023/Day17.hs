@@ -11,12 +11,10 @@ import AoC (Solver)
 import AoC.Grid hiding (Direction)
 import AoC.Dijkstra
 
-type GCoord = Coord Int
-
 data Direction = H | V | Q
   deriving (Show, Eq, Ord)
 
-type Block = (GCoord, Direction)
+type Block = (Coord, Direction)
 
 type Lines = M.Map Block Distance
 
@@ -33,7 +31,7 @@ instance GGraph Graph where
 
 -- -->
 
-gridNeighbors :: [Int] -> Grid Int -> Direction -> GCoord -> Lines
+gridNeighbors :: [Int] -> Grid Int -> Direction -> Coord -> Lines
 gridNeighbors boundaries g V (x, y) = M.fromList [(((x', y), H), Dist d) |
   x' <- map (x +) boundaries,
   d <- [sum $ map (g !) [(x'', y) | x'' <- [min x x'..max x x'], x'' /= x]],

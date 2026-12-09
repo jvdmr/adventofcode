@@ -13,9 +13,9 @@ import AoC.Util (strings, andF)
 import AoC.Grid3D
 import AoC.Trace
 
-type Range = (Coord Int, Coord Int)
+type Range = (Coord, Coord)
 
-expandRange :: Range -> [Coord Int]
+expandRange :: Range -> [Coord]
 expandRange ((x1, y1, z1), (x2, y2, z2)) = [(x, y, z - 1) | x <- [min x1 x2..max x1 x2], y <- [min y1 y2..max y1 y2], z <- [min z1 z2..max z1 z2]]
 
 type Name = String
@@ -30,13 +30,13 @@ block name s = (name, (a, b))
 blocks :: [String] -> Blocks
 blocks = zipWith block strings
 
-type ExpandedBlock = (Name, [Coord Int])
+type ExpandedBlock = (Name, [Coord])
 type ExpandedBlocks = [ExpandedBlock]
 
 bname :: ExpandedBlock -> Name
 bname = fst
 
-bcoords :: ExpandedBlock -> [Coord Int]
+bcoords :: ExpandedBlock -> [Coord]
 bcoords = snd
 
 expand :: Block -> ExpandedBlock

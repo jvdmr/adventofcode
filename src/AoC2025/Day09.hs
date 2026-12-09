@@ -16,7 +16,7 @@ import AoC.Pair (pair, Pair)
 import AoC.Text (csl)
 import AoC.Util (combinations, combinationsWith, zipTailWith, none)
 
-type Tile = Coord Int
+type Tile = Coord
 
 tile :: String -> Tile
 tile = pair . map read . csl
