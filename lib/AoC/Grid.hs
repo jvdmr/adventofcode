@@ -39,6 +39,8 @@ module AoC.Grid
   , inside
   , isIn
   , isOut
+  , mapCoords
+  , mapSomeCoords
   , mapG
   , maxCoord
   , multiply
@@ -143,6 +145,14 @@ coordsG g = setData g [[(x, y) | x <- [0..mx]] | y <- [0..my]]
 
 mapG :: (a -> b) -> Grid a -> Grid b
 mapG f g = setData g $ map (map f) $ ungrid g
+
+mapCoords :: (Enum c, Num c) => Grid a -> (ACoord c -> b) -> Grid b
+mapCoords g f = mapG f $ coordsG g
+
+mapSomeCoords :: (Enum c, Num c, Eq c, Integral c) => Grid a -> (ACoord c -> a) -> [ACoord c] -> Grid a
+mapSomeCoords g f cs = mapCoords g f'
+  where f' c | elem c cs = f c
+             | otherwise = g ! c
 
 inGrid :: (Ord b, Num b) => Grid a -> ACoord b -> Bool
 inGrid g (x, y) = between 0 mx x && between 0 my y
