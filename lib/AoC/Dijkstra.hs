@@ -4,14 +4,14 @@ module AoC.Dijkstra
   ( dijkstra
   , dijkstraMax
   , dijkstraPaths
+  , aStar
   , GName (..)
   , GGraph (..)
   , Distance (..)
   , fromDistance
   ) where
 
-import Data.List (sortBy)
-import Data.Ord (comparing)
+import Data.List (sortOn)
 import Data.Map ((!))
 import qualified Data.Map as M
 
@@ -70,9 +70,9 @@ type Queue gname = [(gname, Distance)]
 type Node gname = [(gname, Distance)]
 
 -- Helper function that performs the actual Dijkstra algorithm on prepared data.
-dijkstraHelper :: GName k => DGraph k (Node k) -> Explored k -> Queue k -> Node k
-dijkstraHelper _ _ [] = []
-dijkstraHelper g e ((n, d):q) = (n, d):dijkstraHelper g e' (sortBy (comparing snd) $ filter unseen (q ++ nxt))
+dijkstraHelper :: GName k => (Queue k -> Queue k) -> DGraph k (Node k) -> Explored k -> Queue k -> Node k
+dijkstraHelper _ _ _ [] = []
+dijkstraHelper sortQueue g e ((n, d):q) = (n, d):dijkstraHelper sortQueue g e' (sortQueue $ filter unseen (q ++ nxt))
   where nxt = map totalDistance $ g ! n
         totalDistance (nn, nd) = (nn, nd + d)
         unseen (nn, _) = not $ M.findWithDefault False nn e'
@@ -83,7 +83,13 @@ dijkstraHelper g e ((n, d):q) = (n, d):dijkstraHelper g e' (sortBy (comparing sn
 -- that will give the shortest distance from that node to another node in the
 -- graph.
 dijkstra :: (GName n, GGraph g n) => g -> n -> (n -> Distance)
-dijkstra graph start = flip (M.findWithDefault Infinity) $ M.fromList $ dijkstraHelper nodified M.empty [(start, 0)]
+dijkstra graph start = flip (M.findWithDefault Infinity) $ M.fromList $ dijkstraHelper (sortOn snd) nodified M.empty [(start, 0)]
+  where nodified = M.fromList $ map nodify $ nodes graph
+        nodify n = (n, edges graph n)
+
+-- A* function
+aStar :: (GName n, GGraph g n) => (Queue n -> Queue n) -> g -> n -> (n -> Distance)
+aStar sortQueue graph start = flip (M.findWithDefault Infinity) $ M.fromList $ dijkstraHelper sortQueue nodified M.empty [(start, 0)]
   where nodified = M.fromList $ map nodify $ nodes graph
         nodify n = (n, edges graph n)
 
@@ -93,7 +99,7 @@ dijkstraMax :: (GName n, GGraph g n) => g -> n -> Distance -> (n -> Bool)
 dijkstraMax graph start Infinity = fix . dijkstra graph start
   where fix Infinity = False
         fix _ = True
-dijkstraMax graph start maxd = flip (M.findWithDefault False) $ M.fromList $ map (flip (,) True . fst) $ takeWhile ((<= maxd) . snd) $ dijkstraHelper nodified M.empty [(start, 0)]
+dijkstraMax graph start maxd = flip (M.findWithDefault False) $ M.fromList $ map (flip (,) True . fst) $ takeWhile ((<= maxd) . snd) $ dijkstraHelper (sortOn snd) nodified M.empty [(start, 0)]
   where nodified = M.fromList $ map nodify $ nodes graph
         nodify n = (n, edges graph n)
 
