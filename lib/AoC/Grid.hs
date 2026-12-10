@@ -146,11 +146,11 @@ coordsG g = setData g [[(x, y) | x <- [0..mx]] | y <- [0..my]]
 mapG :: (a -> b) -> Grid a -> Grid b
 mapG f g = setData g $ map (map f) $ ungrid g
 
-mapCoords :: (Enum c, Num c) => Grid a -> (ACoord c -> b) -> Grid b
-mapCoords g f = mapG f $ coordsG g
+mapCoords :: (Enum c, Num c) => (ACoord c -> b) -> Grid a -> Grid b
+mapCoords f g = mapG f $ coordsG g
 
-mapSomeCoords :: (Enum c, Num c, Eq c, Integral c) => Grid a -> (ACoord c -> a) -> [ACoord c] -> Grid a
-mapSomeCoords g f cs = mapCoords g f'
+mapSomeCoords :: (Enum c, Num c, Eq c, Integral c) => (ACoord c -> a) -> Grid a -> [ACoord c] -> Grid a
+mapSomeCoords f g cs = mapCoords f' g
   where f' c | elem c cs = f c
              | otherwise = g ! c
 
