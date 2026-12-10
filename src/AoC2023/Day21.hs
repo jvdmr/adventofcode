@@ -1,4 +1,4 @@
-{-# LANGUAGE FlexibleInstances, TypeSynonymInstances, FlexibleContexts, TypeFamilies #-}
+{-# LANGUAGE FlexibleInstances, TypeSynonymInstances, FlexibleContexts, MultiParamTypeClasses #-}
 module AoC2023.Day21
   ( part1
   , part2
@@ -87,8 +87,7 @@ extendY g = (g, [0], [0, 1])
 
 -- <!-- Dijkstra stuff
 instance GName IGCoord
-instance GGraph ExtendedTileGrid where
-  type GNodeName ExtendedTileGrid = IGCoord
+instance GGraph ExtendedTileGrid IGCoord where
   nodes (g, xr, yr) = [((x, y), c) | c <- plots g, x <- xr, y <- yr]
   edges (g, xr, yr) (ic, c) = let s = size g in [(d, 1) | d <- map (iadd ic . gridmod s . flip go c) [D, R, U, L], elem (fst $ fst d) xr, elem (snd $ fst d) yr, isPlot g $ snd d]
 -- -->
@@ -121,7 +120,9 @@ reach Open (g, is@(_, s)) n = length reachables
         ad = (M.!) additionalDistances
         additionalDistances = M.fromList $ zip p $ map additionalDistance p
         additionalDistance c = (dijkstraX ((0, 0), c) ((1, 0), c), dijkstraY ((0, 0), c) ((0, 1), c))
+        dijkstraX :: IGCoord -> IGCoord -> Distance
         dijkstraX = dijkstra $ extendX g
+        dijkstraY :: IGCoord -> IGCoord -> Distance
         dijkstraY = dijkstra $ extendY g
 
 part1 :: Solver
