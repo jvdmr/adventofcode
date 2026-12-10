@@ -1,4 +1,4 @@
-{-# LANGUAGE FlexibleInstances, TypeSynonymInstances, FlexibleContexts, TypeFamilies #-}
+{-# LANGUAGE FlexibleInstances, TypeSynonymInstances, FlexibleContexts, MultiParamTypeClasses #-}
 module AoC2023.Day21
   ( part1
   , part2
@@ -9,12 +9,12 @@ import qualified Data.Map as M
 
 import AoC (Solver)
 import AoC.Util (cartesianWith, count)
-import AoC.Grid
+import AoC.Grid (Coord (..), Grid (..), Direction (..), add, coords, coordsG, go, mapG, neg, size, ungrid, (!))
 import AoC.Dijkstra
 import AoC.Trace
 
-type GCoord = Coord Int
-type ICoord = Coord Int
+type GCoord = Coord
+type ICoord = Coord
 type IGCoord = (ICoord, GCoord)
 
 data Tile = Plot
@@ -87,8 +87,7 @@ extendY g = (g, [0], [0, 1])
 
 -- <!-- Dijkstra stuff
 instance GName IGCoord
-instance GGraph ExtendedTileGrid where
-  type GNodeName ExtendedTileGrid = IGCoord
+instance GGraph ExtendedTileGrid IGCoord where
   nodes (g, xr, yr) = [((x, y), c) | c <- plots g, x <- xr, y <- yr]
   edges (g, xr, yr) (ic, c) = let s = size g in [(d, 1) | d <- map (iadd ic . gridmod s . flip go c) [D, R, U, L], elem (fst $ fst d) xr, elem (snd $ fst d) yr, isPlot g $ snd d]
 -- -->
@@ -121,7 +120,9 @@ reach Open (g, is@(_, s)) n = length reachables
         ad = (M.!) additionalDistances
         additionalDistances = M.fromList $ zip p $ map additionalDistance p
         additionalDistance c = (dijkstraX ((0, 0), c) ((1, 0), c), dijkstraY ((0, 0), c) ((0, 1), c))
+        dijkstraX :: IGCoord -> IGCoord -> Distance
         dijkstraX = dijkstra $ extendX g
+        dijkstraY :: IGCoord -> IGCoord -> Distance
         dijkstraY = dijkstra $ extendY g
 
 part1 :: Solver
@@ -129,7 +130,7 @@ part1 input = show $ map solve [6, 64]
   where solve = rtrace $ reach Walled g'
         g' = garden $ Grid $ lines input
 
-type GridSize = Coord Int
+type GridSize = Coord
 
 part2 :: Solver
 part2 input = show $ map solve [6, 10, 50, 100, 500, 1000, 5000, 26501365]

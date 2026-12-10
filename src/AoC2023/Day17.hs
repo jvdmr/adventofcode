@@ -1,4 +1,4 @@
-{-# LANGUAGE FlexibleInstances, TypeSynonymInstances, FlexibleContexts, TypeFamilies #-}
+{-# LANGUAGE FlexibleInstances, TypeSynonymInstances, FlexibleContexts, MultiParamTypeClasses #-}
 module AoC2023.Day17
   ( part1
   , part2
@@ -11,12 +11,10 @@ import AoC (Solver)
 import AoC.Grid hiding (Direction)
 import AoC.Dijkstra
 
-type GCoord = Coord Int
-
 data Direction = H | V | Q
   deriving (Show, Eq, Ord)
 
-type Block = (GCoord, Direction)
+type Block = (Coord, Direction)
 
 type Lines = M.Map Block Distance
 
@@ -26,14 +24,13 @@ type Graph = M.Map Block Lines
 
 instance GName Block
 
-instance GGraph Graph where
-  type GNodeName Graph = Block
+instance GGraph Graph Block where
   edges graph n = M.toList $ graph M.! n
   nodes = M.keys
 
 -- -->
 
-gridNeighbors :: [Int] -> Grid Int -> Direction -> GCoord -> Lines
+gridNeighbors :: [Int] -> Grid Int -> Direction -> Coord -> Lines
 gridNeighbors boundaries g V (x, y) = M.fromList [(((x', y), H), Dist d) |
   x' <- map (x +) boundaries,
   d <- [sum $ map (g !) [(x'', y) | x'' <- [min x x'..max x x'], x'' /= x]],
@@ -53,6 +50,7 @@ readInt c = read [c]
 heatloss :: [Int] -> Grid Int -> Int
 heatloss boundaries g = d
   where gg = M.insert ((0, 0), Q) (gridNeighbors boundaries g Q (0, 0)) $ graphify boundaries g
+        dg :: Block -> Distance
         dg = dijkstra gg ((0, 0), Q)
         (Dist d) = minimum $ map dg [(maxCoord g, d) | d <- [V, H]]
 

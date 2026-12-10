@@ -14,6 +14,7 @@ module AoC.Util
   , cartesian
   , cartesianInf
   , cartesianInfWith
+  , cartesianList
   , cartesianWith
   , col
   , combinations
@@ -34,6 +35,7 @@ module AoC.Util
   , longerThan
   , multiply
   , none
+  , nubOn
   , orF
   , pascal
   , primes
@@ -53,7 +55,7 @@ module AoC.Util
   , zipTailWith
   ) where
 
-import Data.List (sortBy, groupBy, inits)
+import Data.List (sortBy, groupBy, inits, nubBy)
 import Data.Ord (comparing)
 import Data.Char (digitToInt)
 import Data.Ratio (Ratio, numerator, denominator)
@@ -134,6 +136,10 @@ iterateUntilIdempotent f x = x:(map snd $ takeWhile (uncurry (/=)) $ zipTail $ i
 groupOn :: Eq a => (b -> a) -> [b] -> [[b]]
 groupOn f lst = map (map fst) $ groupBy (equating snd) $ zip lst $ map f lst
 
+-- Find distinct elements of a list based on predicate
+nubOn :: Eq a => (b -> a) -> [b] -> [b]
+nubOn f lst = map fst $ nubBy (equating snd) $ zip lst $ map f lst
+
 -- Pascal's triangle - line n, position m
 pascal :: Int -> Int -> Int
 pascal n m = (triangle !! (m - 1)) !! (n - 1)
@@ -151,6 +157,11 @@ cartesianWith f a b = concat $ map (flip map b . f) a
 -- combine two finite lists into pairs
 cartesian :: [a] -> [b] -> [(a, b)]
 cartesian = cartesianWith (,)
+
+-- combine n finite lists in all possible combinations
+cartesianList :: [[a]] -> [[a]]
+cartesianList [] = [[]]
+cartesianList (as:ass) = cartesianWith (:) as $ cartesianList ass
 
 -- test if a list is longer than x
 longerThan :: [a] -> Int -> Bool
@@ -181,9 +192,9 @@ cartesianInf = cartesianInfWith (,)
 uncurryL :: (a -> a -> b) -> [a] -> b
 uncurryL f (a:b:_) = f a b
 
--- takeUntil is takeWhile plus one extra element
+-- takeUntil f is (takeWhile (not f)) plus one extra element
 takeUntil :: (a -> Bool) -> [a] -> [a]
-takeUntil f (a:as) | f a = a:takeUntil f as
+takeUntil f (a:as) | not $ f a = a:takeUntil f as
                    | otherwise = [a]
 
 -- first part of a list until the first element is repeated

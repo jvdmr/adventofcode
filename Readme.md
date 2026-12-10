@@ -24,5 +24,12 @@ To start a new year
 ./newyear 2025  # will create the stubs for 2025's challenges
 ```
 
-You will still need to add the modules to Main.hs and adventOfCode.cabal!
+You will still need to add the modules to adventOfCode.cabal!
+
+You may also need to update GHC using `gchup`:
+
+```
+ghcup upgrade
+for pkg in ghc cabal stack ; do ghcup install $pkg --set latest ; done
+```
 

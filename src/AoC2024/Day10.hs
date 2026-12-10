@@ -13,7 +13,7 @@ import AoC.Grid
 import AoC.Bfs (bfs)
 
 type HikeMap = Grid Int
-type Step = Coord Int
+type Step = Coord
 
 isTrailHead :: HikeMap -> Step -> Bool
 isTrailHead g c = 0 == g ! c

@@ -12,7 +12,7 @@ import AoC.Grid (Grid(..), Coord(..), coordsWhere', (!), surround, inGrid, inser
 -- import AoC.Grid (drawGrid)
 -- import AoC.Trace (ftrace)
 
-type PrintFloorCoord = Coord Int
+type PrintFloorCoord = Coord
 type PrintFloorTile = Char
 type PrintFloor = Grid PrintFloorTile
 
