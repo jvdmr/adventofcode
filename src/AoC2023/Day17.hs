@@ -1,4 +1,4 @@
-{-# LANGUAGE FlexibleInstances, TypeSynonymInstances, FlexibleContexts, TypeFamilies #-}
+{-# LANGUAGE FlexibleInstances, TypeSynonymInstances, FlexibleContexts, MultiParamTypeClasses #-}
 module AoC2023.Day17
   ( part1
   , part2
@@ -22,8 +22,7 @@ type Graph = Map Block Lines
 
 -- <!-- Dijkstra stuff
 instance GName Block
-instance GGraph Graph where
-  type GNodeName Graph = Block
+instance GGraph Graph Block where
   edges graph n = toList $ graph ! n
   nodes = keys
 -- -->
@@ -48,6 +47,7 @@ readInt c = read [c]
 heatloss :: [Int] -> Grid Int -> Int
 heatloss boundaries g = d
   where gg = insert ((0, 0), Q) (gridNeighbors boundaries g Q (0, 0)) $ graphify boundaries g
+        dg :: Block -> Distance
         dg = dijkstra gg ((0, 0), Q)
         (Dist d) = minimum $ map dg [(maxCoord g, d) | d <- [V, H]]
 
