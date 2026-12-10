@@ -14,6 +14,7 @@ module AoC.Util
   , cartesian
   , cartesianInf
   , cartesianInfWith
+  , cartesianList
   , cartesianWith
   , col
   , combinations
@@ -156,6 +157,11 @@ cartesianWith f a b = concat $ map (flip map b . f) a
 -- combine two finite lists into pairs
 cartesian :: [a] -> [b] -> [(a, b)]
 cartesian = cartesianWith (,)
+
+-- combine n finite lists in all possible combinations
+cartesianList :: [[a]] -> [[a]]
+cartesianList [] = [[]]
+cartesianList (as:ass) = cartesianWith (:) as $ cartesianList ass
 
 -- test if a list is longer than x
 longerThan :: [a] -> Int -> Bool
