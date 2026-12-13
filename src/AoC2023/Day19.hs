@@ -80,8 +80,6 @@ expandRules (n, rs) = (n, rs')
 
 parseWorkflow :: String -> Workflow
 parseWorkflow = expandRules . right . parse workflow "(source)"
-  where right (Right ast) = ast
-        right (Left x) = error $ show x
 
 readMachinePart :: String -> MachinePart
 readMachinePart = read . ("MP"++)
