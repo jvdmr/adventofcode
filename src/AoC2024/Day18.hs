@@ -22,8 +22,8 @@ type Memory = Grid Bool -- is (x, y) still available?
 instance GName Location
 instance GGraph Memory where
   type GNodeName Memory = Location
-  nodes g = filter ((!) g) $ coords g
-  edges g c = map (flip (,) $ Dist 1) $ filter ((!) g) $ filter (inGrid g) $ map (flip go c) [U, R, D, L]
+  nodes g = filter ((#!) g) $ coords g
+  edges g c = map (flip (,) $ Dist 1) $ filter ((#!) g) $ filter (inGrid g) $ map (flip go c) [U, R, D, L]
 
 memory :: (Int, [Byte]) -> Memory
 memory = drawCoords False True . uncurry take

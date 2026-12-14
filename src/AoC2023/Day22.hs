@@ -10,7 +10,7 @@ import Data.Ord (comparing)
 
 import AoC (Solver)
 import AoC.Util (strings, andF)
-import AoC.Grid3D
+import AoC.Grid3D (Axis (..), Coord (..), Direction (..), Grid (..), cget, fromCoords, go, inGrid, insertAt, mapG, (##!))
 import AoC.Trace
 
 type Range = (Coord, Coord)
@@ -52,7 +52,7 @@ dropBlock :: ExpandedBlock -> ExpandedBlock
 dropBlock (n, c) = (n, map (go D) c)
 
 fits :: Grid Name -> ExpandedBlock -> Bool
-fits g (_, c) = all (flip andF [inGrid g, (== "") . (g !)]) c
+fits g (_, c) = all (flip andF [inGrid g, (== "") . (g ##!)]) c
 
 fall :: (Grid Name, ExpandedBlocks) -> ExpandedBlocks -> (Grid Name, ExpandedBlocks)
 -- fall (g, rbs) [] = (g, btrace $ reverse rbs)

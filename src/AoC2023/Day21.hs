@@ -5,11 +5,11 @@ module AoC2023.Day21
   ) where
 
 import Data.List (transpose)
-import qualified Data.Map as M
+import Data.Map (fromList, (!))
 
 import AoC (Solver)
 import AoC.Util (cartesianWith, count)
-import AoC.Grid (Coord (..), Grid (..), Direction (..), add, coords, coordsG, go, mapG, neg, size, ungrid, (!))
+import AoC.Grid (Coord (..), Grid (..), Direction (..), add, coords, coordsG, go, mapG, neg, size, ungrid, (#!))
 import AoC.Dijkstra
 import AoC.Trace
 
@@ -31,7 +31,7 @@ tile '#' = Rock
 tile 'S' = Plot
 
 isPlot :: Grid Tile -> GCoord -> Bool
-isPlot g c = Plot == g ! c
+isPlot g c = Plot == g #! c
 
 plots :: Grid Tile -> [GCoord]
 plots g = filter (isPlot g) $ coords g
@@ -39,7 +39,7 @@ plots g = filter (isPlot g) $ coords g
 type StartCoord = IGCoord
 
 start :: Grid Char -> StartCoord
-start g = ((0, 0), head $ filter ((== 'S') . (g !)) $ coords g)
+start g = ((0, 0), head $ filter ((== 'S') . (g #!)) $ coords g)
 
 type Garden = (Grid Tile, StartCoord)
 
@@ -65,13 +65,13 @@ markGrid :: Grid Tile -> [GCoord] -> Grid Char
 markGrid g marks = mapG mark cg
   where cg = coordsG g
         mark c | c `elem` marks = 'O'
-               | otherwise = head $ show (g ! c)
+               | otherwise = head $ show (g #! c)
 
 markGrid' :: Int -> Grid Tile -> [IGCoord] -> Grid Char
 markGrid' n g marks = Grid $ concat [map concat $ transpose [ungrid $ mapG (mark (x, y)) cg | x <- [-n..n]] | y <- [-n..n]]
   where cg = coordsG g
         mark ic c | (ic, c) `elem` marks = 'O'
-                  | otherwise = head $ show (g ! c)
+                  | otherwise = head $ show (g #! c)
 
 type ExtendedTileGrid = (Grid Tile, [Int], [Int])
 
@@ -118,8 +118,8 @@ reach Open (g, is@(_, s)) n = length reachables
         gm = gridmod $ size g
         dg = dijkstra (extend g) is
         p = plots g
-        ad = (M.!) additionalDistances
-        additionalDistances = M.fromList $ zip p $ map additionalDistance p
+        ad = (!) additionalDistances
+        additionalDistances = fromList $ zip p $ map additionalDistance p
         additionalDistance c = (dijkstraX ((0, 0), c) ((1, 0), c), dijkstraY ((0, 0), c) ((0, 1), c))
         dijkstraX = dijkstra $ extendX g
         dijkstraY = dijkstra $ extendY g

@@ -11,7 +11,7 @@ import Data.List.Split (splitOn)
 
 import AoC (Solver, Tests)
 import AoC.Grid (Grid(..), Coord, Direction(..), ungrid, parseDirection, coords, mapG, go, coordsWhere, backwards, combine)
-import qualified AoC.Grid as G ((!), insert)
+import qualified AoC.Grid as G ((#!), insert)
 import AoC.Trace
 
 data Floor = Wall
@@ -68,7 +68,7 @@ instance Show Warehouse where
   show wh = show $ f $ insert Robot (r wh) wh
 
 robot :: Grid Char -> Robot
-robot gc = head $ filter ((==) '@' . (G.!) gc) $ coords gc
+robot gc = head $ filter ((==) '@' . (G.#!) gc) $ coords gc
 
 warehouse :: (Char -> [Floor]) -> [String] -> Warehouse
 warehouse whf ws = Warehouse f (robot gc)
@@ -79,7 +79,7 @@ parseInput1 :: [[String]] -> (Warehouse, [Direction])
 parseInput1 [ws, ds] = (warehouse whfloor ws, map parseDirection $ concat ds)
 
 (!) :: Warehouse -> Coord -> Floor
-(!) wh c = f wh G.! c
+(!) wh c = f wh G.#! c
 
 push :: Warehouse -> [Coord] -> Direction -> Warehouse
 push wh cs d | null boxes = wh

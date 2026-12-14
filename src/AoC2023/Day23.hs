@@ -5,11 +5,11 @@ module AoC2023.Day23
   ) where
 
 import Data.List
-import qualified Data.Map as M
+import Data.Map (Map (..), fromList, (!))
 
 import AoC (Solver)
 import AoC.Bfs (bfs)
-import AoC.Grid
+import AoC.Grid (Coord (..), Direction (..), Grid (..), coords, go, inGrid, (#!))
 
 data Trail = Path
            | Forest
@@ -41,11 +41,8 @@ end (Grid g) = (x, y)
   where x = length $ takeWhile (/= Path) $ last g
         y = length g - 1
 
-nodes :: Grid Trail -> [Coord]
-nodes = coords
-
 path :: Grid Trail -> Coord -> Bool
-path grid xy = inGrid grid xy && Forest /= grid ! xy
+path grid xy = inGrid grid xy && Forest /= grid #! xy
 
 dir :: Trail -> Direction
 dir (Slope d) = d
@@ -55,7 +52,7 @@ neighbors grid xy | xy == end grid = [xy]
                   | Forest == c = []
                   | Path == c = filter (path grid) [go d xy | d <- [D, R, U, L]]
                   | otherwise = [go (dir c) xy]
-                  where c = grid ! xy
+                  where c = grid #! xy
 
 follow :: Grid Trail -> [Coord] -> Coord -> [Coord]
 follow grid trail@(from:_) xy | from == xy = init trail
@@ -69,20 +66,16 @@ trails :: Grid Trail -> Coord -> [[Coord]]
 trails grid xy@(19, 19) = filter (/= []) $ map (follow grid [xy]) $ neighbors grid xy
 trails grid xy = filter (/= []) $ map (follow grid [xy]) $ neighbors grid xy
 
-type Graph = M.Map Coord [[Coord]]
-
-lastOrEmpty :: [a] -> [a]
-lastOrEmpty [] = []
-lastOrEmpty as = [last as]
+type Graph = Map Coord [[Coord]]
 
 fromGrid :: Grid Trail -> Graph
-fromGrid grid = M.fromList $ zip nodes $ map nb nodes
+fromGrid grid = fromList $ zip nodes $ map nb nodes
   where nodes = coords grid
         nb = reverse . sortOn length . trails grid
 
 hike :: Coord -> Coord -> Graph -> Int
 hike s e g = pred $ maximum $ map (length . concat) $ filter ((== e) . head . head) $ map fst $ bfs nb [[s]]
-  where nb trail@((xy:_):_) = map (:trail) $ filter (flip notElem (map head trail) . head) $ g M.! xy
+  where nb trail@((xy:_):_) = map (:trail) $ filter (flip notElem (map head trail) . head) $ g ! xy
 
 part1 :: Solver
 part1 = show . h . Grid . map (map readTrails) . lines

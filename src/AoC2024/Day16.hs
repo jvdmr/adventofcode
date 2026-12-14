@@ -15,7 +15,7 @@ import AoC.Dijkstra
 type Location = Coord
 
 isPath :: Grid Char -> Location -> Bool
-isPath g c = '#' /= g ! c
+isPath g c = '#' /= g #! c
 
 type Maze = Grid Char
 
@@ -33,7 +33,7 @@ instance GGraph Maze where
 
 findSE :: Maze -> ((Maze, Path), Location)
 findSE g = ((g, (R, f 'S')), f 'E')
-  where f c = head $ filter ((==) c . (!) g) $ coords g
+  where f c = head $ filter ((==) c . (#!) g) $ coords g
 
 parseInput :: [String] -> ((Maze, Path), Location)
 parseInput = findSE . Grid

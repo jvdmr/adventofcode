@@ -1,6 +1,6 @@
 {-# LANGUAGE FlexibleInstances, TypeSynonymInstances, FlexibleContexts #-}
 module AoC.Grid3D
-  ( (!)
+  ( (##!)
   , Axis (..)
   , ACoord (..)
   , Coord (..)
@@ -66,8 +66,8 @@ instance (Show a) => Show (Grid a) where
 instance (Eq a) => Eq (Grid a) where
   Grid a == Grid b = a == b
 
-(!) :: Integral b => Grid a -> ACoord b -> a
-(!) (Grid g) (x, y, z) = ((g !! fromIntegral z) !! fromIntegral y) !! fromIntegral x
+(##!) :: Integral b => Grid a -> ACoord b -> a
+(##!) (Grid g) (x, y, z) = ((g !! fromIntegral z) !! fromIntegral y) !! fromIntegral x
 
 coords :: (Enum b, Num b) => Grid a -> [ACoord b]
 coords (Grid g) = [(x, y, z) | x <- [0..mx], y <- [0..my], z <- [0..mz]] 
@@ -122,5 +122,5 @@ fromCoords cs = Grid [[[(x, y, z) | x <- [minX..maxX]] | y <- [minY..maxY]] | 
 insertAt :: (Integral b) => Grid a -> a -> [ACoord b] -> Grid a
 insertAt g v cs = mapG fv $ coordsG g
   where fv i | i `elem` cs = v
-             | otherwise = g ! i
+             | otherwise = g ##! i
 

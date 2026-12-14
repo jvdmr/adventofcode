@@ -11,7 +11,7 @@ import AoC.Bfs (bfsDisconnected)
 
 regions :: Grid Char -> [[(Coord, Int)]]
 regions g = bfsDisconnected neighbors $ coords g
-  where neighbors c = let cv = g ! c in filter ((== cv) . (g !)) $ filter (inGrid g) $ map (flip go c) [U, R, D, L]
+  where neighbors c = let cv = g #! c in filter ((== cv) . (g #!)) $ filter (inGrid g) $ map (flip go c) [U, R, D, L]
 
 fencePrice :: [(Coord, Int)] -> Int
 fencePrice cs = length cs * length nns

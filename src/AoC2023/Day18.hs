@@ -8,7 +8,7 @@ import Data.List.Split (splitOn)
 
 import AoC (Solver)
 import AoC.Util (hexToDec)
-import AoC.Grid
+import AoC.Grid (Direction (..), Coord (..), add)
 
 data Instruction = Dig Direction Int
   deriving (Show, Eq)

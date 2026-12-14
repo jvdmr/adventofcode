@@ -1,6 +1,6 @@
 {-# LANGUAGE FlexibleInstances, TypeSynonymInstances, FlexibleContexts #-}
 module AoC.Grid
-  ( (!)
+  ( (#!)
   , Axis (..)
   , ACoord (..)
   , Coord (..)
@@ -116,9 +116,8 @@ instance (Show a, Eq a) => Show (Grid a) where
   show (SGrid s a) | (head $ show $ head $ head a) == '\'' = T.showGrid s $ map (:[]) a
                    | otherwise = T.showGrid s a
 
-(!) :: Integral b => Grid a -> ACoord b -> a
-(!) (Grid a) (x, y) = (a !! fromIntegral y) !! fromIntegral x
-(!) (SGrid _ a) (x, y) = (a !! fromIntegral y) !! fromIntegral x
+(#!) :: Integral b => Grid a -> ACoord b -> a
+(#!) g (x, y) = ((ungrid g) !! fromIntegral y) !! fromIntegral x
 
 size :: (Num b) => Grid a -> ACoord b
 size (Grid g) = (mx, my)
@@ -134,7 +133,7 @@ coords g = [(x, y) | x <- [0..mx], y <- [0..my]]
   where (mx, my) = maxCoord g
 
 coordsWhere :: (Integral b, Enum b, Num b) => (a -> Bool) -> Grid a -> [ACoord b]
-coordsWhere f g = coordsWhere' (f . (!) g) g
+coordsWhere f g = coordsWhere' (f . (#!) g) g
 
 coordsWhere' :: (Integral b, Enum b, Num b) => (ACoord b -> Bool) -> Grid a -> [ACoord b]
 coordsWhere' f g = filter f $ coords g
@@ -152,7 +151,7 @@ mapCoords f g = mapG f $ coordsG g
 mapSomeCoords :: (Enum c, Num c, Eq c, Integral c) => (ACoord c -> a) -> Grid a -> [ACoord c] -> Grid a
 mapSomeCoords f g cs = mapCoords f' g
   where f' c | elem c cs = f c
-             | otherwise = g ! c
+             | otherwise = g #! c
 
 inGrid :: (Ord b, Num b) => Grid a -> ACoord b -> Bool
 inGrid g (x, y) = between 0 mx x && between 0 my y
@@ -230,10 +229,10 @@ countIOO :: InOrOut -> Grid InOrOut -> Int
 countIOO x g = length $ filter (== x) $ concat $ ungrid g
 
 isIn :: Integral a => Grid InOrOut -> ACoord a -> Bool
-isIn g c = (g ! c) == I
+isIn g c = (g #! c) == I
 
 isOut :: Integral a => Grid InOrOut -> ACoord a -> Bool
-isOut g c = (g ! c) == O
+isOut g c = (g #! c) == O
 
 -- draw the inside and outside edges of a closed loop of coordinates
 -- note: this function does not decide which is inside or outside

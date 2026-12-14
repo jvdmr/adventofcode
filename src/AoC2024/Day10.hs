@@ -16,14 +16,14 @@ type HikeMap = Grid Int
 type Step = Coord
 
 isTrailHead :: HikeMap -> Step -> Bool
-isTrailHead g c = 0 == g ! c
+isTrailHead g c = 0 == g #! c
 
 trailHeads :: HikeMap -> [Step]
 trailHeads g = filter (isTrailHead g) $ coords g
 
 nextSteps :: HikeMap -> [Step] -> [[Step]]
-nextSteps g cs = map (:cs) $ filter ((== nh) . (!) g) $ filter (inGrid g) $ map (flip go c) [U, R, D, L]
-  where nh = 1 + g ! c
+nextSteps g cs = map (:cs) $ filter ((== nh) . (#!) g) $ filter (inGrid g) $ map (flip go c) [U, R, D, L]
+  where nh = 1 + g #! c
         c = head cs
 
 trails :: HikeMap -> Step -> [[Step]]

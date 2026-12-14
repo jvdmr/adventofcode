@@ -9,14 +9,14 @@ import Data.List (groupBy, sort, nub)
 
 import AoC (Solver, Tests)
 import AoC.Util (equating)
-import AoC.Grid
+import AoC.Grid (Coord (..), Grid (..), add, coords, inGrid, neg, (#!))
 
 gatherGroup :: [(a, b)] -> (a, [b])
 gatherGroup lst = (fst $ head lst, map snd lst)
 
 antennas :: Grid Char -> [(Char, [Coord])]
-antennas g = map gatherGroup $ groupBy (equating fst) $ sort [(g ! c, c) | c <- filter isAntenna $ coords g]
-  where isAntenna loc = '.' /= g ! loc
+antennas g = map gatherGroup $ groupBy (equating fst) $ sort [(g #! c, c) | c <- filter isAntenna $ coords g]
+  where isAntenna loc = '.' /= g #! loc
 
 antinode :: Grid a -> Coord -> Coord -> [Coord]
 antinode g a b | add a d == b = filter (inGrid g) $ [add b d, add a (neg d)]
