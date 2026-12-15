@@ -11,7 +11,7 @@ import Data.List.Split (splitOn)
 
 import AoC (Solver, Tests)
 import AoC.Grid (Grid(..), Coord, Direction(..), ungrid, parseDirection, coords, mapG, go, coordsWhere, backwards, combine)
-import qualified AoC.Grid as G ((!), insert)
+import qualified AoC.Grid as G ((#!), insert)
 import AoC.Trace
 
 data Floor = Wall
@@ -53,22 +53,22 @@ isFloor _ = False
 side :: Floor -> Direction
 side (BigBox d) = d
 
-type Robot = Coord Int
+type Robot = Coord
 
 data Warehouse = Warehouse { f :: Grid Floor, r :: Robot }
   deriving (Eq)
 
-insert :: Floor -> Coord Int -> Warehouse -> Warehouse
+insert :: Floor -> Coord -> Warehouse -> Warehouse
 insert x c (Warehouse f r) = Warehouse (G.insert f x c) r
 
-placeRobot :: Warehouse -> Coord Int -> Warehouse
+placeRobot :: Warehouse -> Coord -> Warehouse
 placeRobot (Warehouse f _) r = Warehouse f r
 
 instance Show Warehouse where
   show wh = show $ f $ insert Robot (r wh) wh
 
 robot :: Grid Char -> Robot
-robot gc = head $ filter ((==) '@' . (G.!) gc) $ coords gc
+robot gc = head $ filter ((==) '@' . (G.#!) gc) $ coords gc
 
 warehouse :: (Char -> [Floor]) -> [String] -> Warehouse
 warehouse whf ws = Warehouse f (robot gc)
@@ -78,10 +78,10 @@ warehouse whf ws = Warehouse f (robot gc)
 parseInput1 :: [[String]] -> (Warehouse, [Direction])
 parseInput1 [ws, ds] = (warehouse whfloor ws, map parseDirection $ concat ds)
 
-(!) :: Warehouse -> Coord Int -> Floor
-(!) wh c = f wh G.! c
+(!) :: Warehouse -> Coord -> Floor
+(!) wh c = f wh G.#! c
 
-push :: Warehouse -> [Coord Int] -> Direction -> Warehouse
+push :: Warehouse -> [Coord] -> Direction -> Warehouse
 push wh cs d | null boxes = wh
              | d `elem` [L, R] && all (isFloor . (!) wh') cs' = newWH
              | all (isFloor . (!) wh') cs' = newWH
@@ -103,7 +103,7 @@ move wh d | wh ! r' == Wall = wh
   where r' = go d $ r wh
         wh' = placeRobot (push wh [r'] d) r'
 
-boxGps :: Coord Int -> Int
+boxGps :: Coord -> Int
 boxGps (x, y) = x + 100 * y
 
 isGpsBox :: Floor -> Bool

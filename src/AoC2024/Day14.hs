@@ -16,7 +16,7 @@ import qualified AoC.Pair as P (toList)
 import AoC.Grid (Coord, drawCoords, drawSGrid, go, Direction(R))
 import AoC.Trace
 
-type Robot = Pair (Coord Int)
+type Robot = Pair Coord
 
 robot :: String -> Robot
 robot = pair . map (pair . map read . splitOn "," . drop 2) . splitOn " "

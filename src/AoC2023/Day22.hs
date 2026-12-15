@@ -10,12 +10,12 @@ import Data.Ord (comparing)
 
 import AoC (Solver)
 import AoC.Util (strings, andF)
-import AoC.Grid3D
+import AoC.Grid3D (Axis (..), Coord (..), Direction (..), Grid (..), cget, fromCoords, go, inGrid, insertAt, mapG, (##!))
 import AoC.Trace
 
-type Range = (Coord Int, Coord Int)
+type Range = (Coord, Coord)
 
-expandRange :: Range -> [Coord Int]
+expandRange :: Range -> [Coord]
 expandRange ((x1, y1, z1), (x2, y2, z2)) = [(x, y, z - 1) | x <- [min x1 x2..max x1 x2], y <- [min y1 y2..max y1 y2], z <- [min z1 z2..max z1 z2]]
 
 type Name = String
@@ -30,13 +30,13 @@ block name s = (name, (a, b))
 blocks :: [String] -> Blocks
 blocks = zipWith block strings
 
-type ExpandedBlock = (Name, [Coord Int])
+type ExpandedBlock = (Name, [Coord])
 type ExpandedBlocks = [ExpandedBlock]
 
 bname :: ExpandedBlock -> Name
 bname = fst
 
-bcoords :: ExpandedBlock -> [Coord Int]
+bcoords :: ExpandedBlock -> [Coord]
 bcoords = snd
 
 expand :: Block -> ExpandedBlock
@@ -52,7 +52,7 @@ dropBlock :: ExpandedBlock -> ExpandedBlock
 dropBlock (n, c) = (n, map (go D) c)
 
 fits :: Grid Name -> ExpandedBlock -> Bool
-fits g (_, c) = all (flip andF [inGrid g, (== "") . (g !)]) c
+fits g (_, c) = all (flip andF [inGrid g, (== "") . (g ##!)]) c
 
 fall :: (Grid Name, ExpandedBlocks) -> ExpandedBlocks -> (Grid Name, ExpandedBlocks)
 -- fall (g, rbs) [] = (g, btrace $ reverse rbs)

@@ -11,9 +11,7 @@ import AoC (Solver)
 import AoC.Util (uniq)
 import AoC.Grid
 
-type GCoord = Coord Int
-
-surroundAll :: [GCoord] -> [GCoord]
+surroundAll :: [Coord] -> [Coord]
 surroundAll cs = filter (flip notElem cs) $ uniq $ sort $ concat $ map surround cs
 
 --
@@ -31,14 +29,14 @@ dotsAreSpaces c = c
 
 --
 
-isFirstDigit :: Grid Char -> GCoord -> Bool
+isFirstDigit :: Grid Char -> Coord -> Bool
 isFirstDigit g c = isDigit v && not (isDigit v')
-  where v = g ! c
-        v' = g ! (add c (-1, 0))
+  where v = g #! c
+        v' = g #! (add c (-1, 0))
 
-digitsAndBorder :: Grid Char -> GCoord -> (Int, String)
-digitsAndBorder g c = (read $ map ((!) g) digits, map ((!) g) $ surroundAll digits)
-  where digits = takeWhile (isDigit . (!) g) $ map (add c . flip (,) 0) $ [0..]
+digitsAndBorder :: Grid Char -> Coord -> (Int, String)
+digitsAndBorder g c = (read $ map ((#!) g) digits, map ((#!) g) $ surroundAll digits)
+  where digits = takeWhile (isDigit . (#!) g) $ map (add c . flip (,) 0) $ [0..]
 
 findNumbers :: Grid Char -> [(Int, String)]
 findNumbers g = map (digitsAndBorder g) $ filter (isFirstDigit g) xys
@@ -53,20 +51,20 @@ findPartNumbers g = map fst $ filter ((<) 0 . length . filter isValidSymbol . sn
 part1 :: Solver
 part1 = show . sum . findPartNumbers . Grid . pad ' ' . lines . map dotsAreSpaces
 
-firstDigit :: Grid Char -> GCoord -> GCoord
+firstDigit :: Grid Char -> Coord -> Coord
 firstDigit g c | isFirstDigit g c = c
                | otherwise = firstDigit g c'
   where c' = add c (-1, 0)
 
-number :: Grid Char -> GCoord -> Int
-number g c = read $ takeWhile isDigit $ map ((!) g . add c . flip (,) 0) $ [0..]
+number :: Grid Char -> Coord -> Int
+number g c = read $ takeWhile isDigit $ map ((#!) g . add c . flip (,) 0) $ [0..]
 
 isGearSymbol :: Char -> Bool
 isGearSymbol '*' = True
 isGearSymbol _ = False
 
-gearSymbols :: Grid Char -> [GCoord]
-gearSymbols g = filter (isGearSymbol . (!) g) xys
+gearSymbols :: Grid Char -> [Coord]
+gearSymbols g = filter (isGearSymbol . (#!) g) xys
   where xys = coords g
 
 type Gear = [Int]
@@ -74,8 +72,8 @@ type Gear = [Int]
 isGear :: Gear -> Bool
 isGear g = 2 == length g
 
-gear :: Grid Char -> GCoord -> Gear
-gear g c = map (number g) $ uniq $ sort $ map (firstDigit g) $ filter (isDigit . (!) g) $ surround c
+gear :: Grid Char -> Coord -> Gear
+gear g c = map (number g) $ uniq $ sort $ map (firstDigit g) $ filter (isDigit . (#!) g) $ surround c
 
 gears :: Grid Char -> [Gear]
 gears g = filter isGear $ map (gear g) $ gearSymbols g

@@ -1,20 +1,20 @@
-{-# LANGUAGE FlexibleInstances, TypeSynonymInstances, FlexibleContexts, TypeFamilies #-}
+{-# LANGUAGE FlexibleInstances, TypeSynonymInstances, FlexibleContexts, MultiParamTypeClasses #-}
 module AoC2023.Day21
   ( part1
   , part2
   ) where
 
 import Data.List (transpose)
-import qualified Data.Map as M
+import Data.Map (fromList, (!))
 
 import AoC (Solver)
 import AoC.Util (cartesianWith, count)
-import AoC.Grid
+import AoC.Grid (Coord (..), Grid (..), Direction (..), add, coords, coordsG, go, mapG, neg, size, ungrid, (#!))
 import AoC.Dijkstra
 import AoC.Trace
 
-type GCoord = Coord Int
-type ICoord = Coord Int
+type GCoord = Coord
+type ICoord = Coord
 type IGCoord = (ICoord, GCoord)
 
 data Tile = Plot
@@ -31,7 +31,7 @@ tile '#' = Rock
 tile 'S' = Plot
 
 isPlot :: Grid Tile -> GCoord -> Bool
-isPlot g c = Plot == g ! c
+isPlot g c = Plot == g #! c
 
 plots :: Grid Tile -> [GCoord]
 plots g = filter (isPlot g) $ coords g
@@ -39,7 +39,7 @@ plots g = filter (isPlot g) $ coords g
 type StartCoord = IGCoord
 
 start :: Grid Char -> StartCoord
-start g = ((0, 0), head $ filter ((== 'S') . (g !)) $ coords g)
+start g = ((0, 0), head $ filter ((== 'S') . (g #!)) $ coords g)
 
 type Garden = (Grid Tile, StartCoord)
 
@@ -65,13 +65,13 @@ markGrid :: Grid Tile -> [GCoord] -> Grid Char
 markGrid g marks = mapG mark cg
   where cg = coordsG g
         mark c | c `elem` marks = 'O'
-               | otherwise = head $ show (g ! c)
+               | otherwise = head $ show (g #! c)
 
 markGrid' :: Int -> Grid Tile -> [IGCoord] -> Grid Char
 markGrid' n g marks = Grid $ concat [map concat $ transpose [ungrid $ mapG (mark (x, y)) cg | x <- [-n..n]] | y <- [-n..n]]
   where cg = coordsG g
         mark ic c | (ic, c) `elem` marks = 'O'
-                  | otherwise = head $ show (g ! c)
+                  | otherwise = head $ show (g #! c)
 
 type ExtendedTileGrid = (Grid Tile, [Int], [Int])
 
@@ -87,8 +87,7 @@ extendY g = (g, [0], [0, 1])
 
 -- <!-- Dijkstra stuff
 instance GName IGCoord
-instance GGraph ExtendedTileGrid where
-  type GNodeName ExtendedTileGrid = IGCoord
+instance GGraph ExtendedTileGrid IGCoord where
   nodes (g, xr, yr) = [((x, y), c) | c <- plots g, x <- xr, y <- yr]
   edges (g, xr, yr) (ic, c) = let s = size g in [(d, 1) | d <- map (iadd ic . gridmod s . flip go c) [D, R, U, L], elem (fst $ fst d) xr, elem (snd $ fst d) yr, isPlot g $ snd d]
 -- -->
@@ -118,10 +117,12 @@ reach Open (g, is@(_, s)) n = length reachables
         gm = gridmod $ size g
         dg = dijkstra (extend g) is
         p = plots g
-        ad = (M.!) additionalDistances
-        additionalDistances = M.fromList $ zip p $ map additionalDistance p
+        ad = (!) additionalDistances
+        additionalDistances = fromList $ zip p $ map additionalDistance p
         additionalDistance c = (dijkstraX ((0, 0), c) ((1, 0), c), dijkstraY ((0, 0), c) ((0, 1), c))
+        dijkstraX :: IGCoord -> IGCoord -> Distance
         dijkstraX = dijkstra $ extendX g
+        dijkstraY :: IGCoord -> IGCoord -> Distance
         dijkstraY = dijkstra $ extendY g
 
 part1 :: Solver
@@ -129,7 +130,7 @@ part1 input = show $ map solve [6, 64]
   where solve = rtrace $ reach Walled g'
         g' = garden $ Grid $ lines input
 
-type GridSize = Coord Int
+type GridSize = Coord
 
 part2 :: Solver
 part2 input = show $ map solve [6, 10, 50, 100, 500, 1000, 5000, 26501365]

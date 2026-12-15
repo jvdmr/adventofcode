@@ -7,10 +7,10 @@ module AoC2024.Day06
 
 import AoC (Solver, Tests)
 import AoC.Util (andF, count)
-import AoC.Grid
+import AoC.Grid (Direction (..), Coord (..), Grid (..), clockwise, coords, go, insert, insertAt, inGrid, mapG, parseDirection, (#!))
 -- import AoC.Trace
 
-type Guard = (Direction, Coord Int)
+type Guard = (Direction, Coord)
 data Floor = Empty | Obstacle | Visited Direction | NewObstacle
   deriving (Eq)
 type Lab = Grid Floor
@@ -29,8 +29,8 @@ parseInput :: [String] -> (Lab, Guard)
 parseInput s = (lab, (gd, gc))
   where sl = Grid s
         lab = mapG parseFloor sl
-        gc = head $ filter (flip notElem ".#" . (!) sl) $ coords sl
-        gd = parseDirection $ sl ! gc
+        gc = head $ filter (flip notElem ".#" . (#!) sl) $ coords sl
+        gd = parseDirection $ sl #! gc
 
 moveWhile :: (Lab -> Guard -> Bool) -> Lab -> Guard -> (Lab, Guard)
 moveWhile check lab guard@(gd, gl) | check lab guard = moveWhile check lab' guard'
@@ -38,7 +38,7 @@ moveWhile check lab guard@(gd, gl) | check lab guard = moveWhile check lab' guar
                                    where guard' = (clockwise gd, end $ last path)
                                          -- lab' = idtrace $ insertAt lab (Visited gd) $ init' path
                                          lab' = insertAt lab (Visited gd) $ init' path
-                                         path = takeWhile (flip andF [inGrid lab, (/= Obstacle) . (!) lab]) $ iterate (go gd) gl
+                                         path = takeWhile (flip andF [inGrid lab, (/= Obstacle) . (#!) lab]) $ iterate (go gd) gl
                                          init' p | inGrid lab $ go gd $ last p = init p
                                                  | otherwise = p
                                          end c | inGrid lab $ go gd c = c
@@ -64,16 +64,16 @@ part1 = show . visited . move . parseInput . lines
   where move (lab, guard) = moveWhile inLab lab guard
 
 notLooping :: Lab -> Guard -> Bool
-notLooping lab (gd, gl) = inGrid lab gl && Visited gd /= lab ! gl
+notLooping lab (gd, gl) = inGrid lab gl && Visited gd /= lab #! gl
 
-moveWhile' :: (Lab -> Guard -> Bool) -> Lab -> Guard -> [Coord Int] -> [Coord Int]
+moveWhile' :: (Lab -> Guard -> Bool) -> Lab -> Guard -> [Coord] -> [Coord]
 moveWhile' check lab guard@(gd, gl) newObstacles | check lab guard = moveWhile' check lab' guard' n'
                                                  | otherwise = newObstacles
   where guard' = (clockwise gd, end $ last path)
         lab' = insertAt lab (Visited gd) path
-        path = takeWhile (flip andF [inGrid lab, (/= Obstacle) . (!) lab]) $ iterate (go gd) gl
+        path = takeWhile (flip andF [inGrid lab, (/= Obstacle) . (#!) lab]) $ iterate (go gd) gl
         n' = newObstacles ++ lps
-        lps = filter isLoop $ filter (not . isVisited . (!) lab) $ tail path
+        lps = filter isLoop $ filter (not . isVisited . (#!) lab) $ tail path
         isLoop c = let mlab = insert lab Obstacle c in inLab mlab $ snd $ moveWhile notLooping mlab guard
         end c | inGrid lab $ go gd c = c
               | otherwise = go gd c

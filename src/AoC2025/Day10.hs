@@ -74,7 +74,7 @@ part1 :: Solver
 part1 = show . sum . map (startMachine . machine . words) . lines
 
 part2 :: Solver
-part2 = ("Not yet solved! " ++) . show . length . lines
+part2 = ("Not yet solved!\n" ++) . show . length . lines
 
 tests :: Tests
 tests =

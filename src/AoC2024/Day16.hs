@@ -1,4 +1,4 @@
-{-# LANGUAGE FlexibleInstances, TypeSynonymInstances, FlexibleContexts, TypeFamilies #-}
+{-# LANGUAGE FlexibleInstances, TypeSynonymInstances, FlexibleContexts, MultiParamTypeClasses #-}
 module AoC2024.Day16
   ( part1
   , part2
@@ -12,17 +12,16 @@ import AoC (Solver, Tests)
 import AoC.Grid
 import AoC.Dijkstra
 
-type Location = Coord Int
+type Location = Coord
 
 isPath :: Grid Char -> Location -> Bool
-isPath g c = '#' /= g ! c
+isPath g c = '#' /= g #! c
 
 type Maze = Grid Char
 
 type Path = (Direction, Location)
 instance GName Path
-instance GGraph Maze where
-  type GNodeName Maze = Path
+instance GGraph Maze Path where
   nodes g = [(d, n) | n <- filter (isPath g) $ coords g, d <- [U, R, D, L]]
   edges g (d, c) = let turns = [((nd, c), 1000) | nd <- [clockwise d, counterclockwise d], isPath g (go nd c)]
                        turns' = [((counterclockwise d, c), 1000)]  -- special case for dead ends
@@ -33,7 +32,7 @@ instance GGraph Maze where
 
 findSE :: Maze -> ((Maze, Path), Location)
 findSE g = ((g, (R, f 'S')), f 'E')
-  where f c = head $ filter ((==) c . (!) g) $ coords g
+  where f c = head $ filter ((==) c . (#!) g) $ coords g
 
 parseInput :: [String] -> ((Maze, Path), Location)
 parseInput = findSE . Grid

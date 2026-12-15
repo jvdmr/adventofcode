@@ -8,11 +8,11 @@ module AoC2025.Day04
 import Prelude hiding (foldl) -- use foldl' instead of foldl
 
 import AoC (Solver, Tests)
-import AoC.Grid (Grid(..), Coord(..), coordsWhere', (!), surround, inGrid, insertAt)
+import AoC.Grid (Grid(..), Coord(..), coordsWhere', (#!), surround, inGrid, insertAt)
 -- import AoC.Grid (drawGrid)
 -- import AoC.Trace (ftrace)
 
-type PrintFloorCoord = Coord Int
+type PrintFloorCoord = Coord
 type PrintFloorTile = Char
 type PrintFloor = Grid PrintFloorTile
 
@@ -21,8 +21,8 @@ isPaper '@' = True
 isPaper _ = False
 
 isAccessiblePaper :: PrintFloor -> PrintFloorCoord -> Bool
-isAccessiblePaper printfloor c = isPaper (printfloor ! c) && length surroundingPaper < 4
-  where surroundingPaper = filter isPaper $ map ((!) printfloor) $ filter (inGrid printfloor) $ surround c
+isAccessiblePaper printfloor c = isPaper (printfloor #! c) && length surroundingPaper < 4
+  where surroundingPaper = filter isPaper $ map ((#!) printfloor) $ filter (inGrid printfloor) $ surround c
 
 accessiblePaper :: PrintFloor -> [PrintFloorCoord]
 accessiblePaper printfloor = coordsWhere' (isAccessiblePaper printfloor) printfloor

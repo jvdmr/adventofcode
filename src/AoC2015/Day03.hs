@@ -9,8 +9,8 @@ module AoC2015.Day03
 import AoC (Solver)
 
 part1 :: Solver
-part1 = ("Not yet solved! " ++) . show . length . lines
+part1 = ("Not yet solved!\n" ++) . show . length . lines
 
 part2 :: Solver
-part2 = ("Not yet solved! " ++) . show . length . lines
+part2 = ("Not yet solved!\n" ++) . show . length . lines
 
